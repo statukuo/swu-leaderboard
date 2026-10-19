@@ -1,22 +1,13 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { findLeader } from '@swu/shared';
+import { getRandomLeaderIdList, Leader } from '@swu/shared';
 import { Leaderboard } from '../components/Leaderboard';
 import { PopularLeaders } from '../components/PopularLeaders';
 import './LandingPage.less';
 
-/** Leaders shown fanned out in the hero. Missing ids or images are simply skipped. */
-const HERO_LEADERS = [
-  'luke-skywalker-faithful-friend',
-  'boba-fett-collecting-the-bounty',
-  'darth-vader-dark-lord-of-the-sith',
-  'sabine-wren-galvanized-revolutionary',
-  'emperor-palpatine-galactic-ruler',
-];
-
 /** Public home: the current season's leaderboard and most played leaders, with a prompt to join. */
 export function LandingPage() {
-  const heroCards = HERO_LEADERS.map((id) => findLeader(id)).filter((l) => l?.image);
+  const heroCards = getRandomLeaderIdList(5).filter((l: Leader) => l?.image);
 
   return (
     <section className="landing">

@@ -94,3 +94,8 @@ export function cardSearchText(card: Leader | Base): string {
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
 }
+
+export function getRandomLeaderIdList(count: number): Leader[] {
+  const shuffled = [...LEADERS].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}

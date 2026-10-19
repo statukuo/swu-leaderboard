@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { LEADERS } from '@swu/shared';
 import { LandingPage } from '../../src/pages/LandingPage';
 import { api } from '../../src/services/api';
 import { makeLeaderUsage, makeSeason, makeStanding } from '../support/utils';
@@ -42,10 +43,25 @@ describe('LandingPage', () => {
         <LandingPage />
       </MemoryRouter>,
     );
-    const cards = container.querySelectorAll('.landing__card');
-    expect(cards.length).toBeGreaterThan(0);
-    expect(cards[0]).toHaveAttribute('src', '/cards/leaders/luke-skywalker-faithful-friend.webp');
+    // Five random leaders from the catalog, all different.
+    const images = [...container.querySelectorAll('.landing__card')].map((img) => img.getAttribute('src'));
+    expect(images).toHaveLength(5);
+    expect(new Set(images).size).toBe(5);
+    const catalog = new Set(LEADERS.map((l) => l.image));
+    expect(images.every((src) => catalog.has(src!))).toBe(true);
     expect(container.querySelector('.landing__cards')).toHaveAttribute('aria-hidden', 'true');
     expect(await screen.findByRole('heading', { name: 'Most played leaders' })).toBeInTheDocument();
+  });
+
+  it('fans the hero cards out around the middle one', () => {
+    vi.spyOn(api, 'getLeaderboard').mockReturnValue(new Promise(() => {}));
+    vi.spyOn(api, 'getPopularLeaders').mockReturnValue(new Promise(() => {}));
+    const { container } = render(
+      <MemoryRouter>
+        <LandingPage />
+      </MemoryRouter>,
+    );
+    const offsets = [...container.querySelectorAll<HTMLElement>('.landing__card')].map((img) => img.style.getPropertyValue('--i'));
+    expect(offsets).toEqual(['-2', '-1', '0', '1', '2']);
   });
 });

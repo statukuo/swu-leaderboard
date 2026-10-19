@@ -110,7 +110,7 @@ export function renderApp(route: string, user: PublicUser | null) {
     vi.spyOn(api, 'getPopularLeaders').mockResolvedValue({ season: makeSeason(), leaders: [] });
   }
   if (!vi.isMockFunction(api.getLeaderboard)) {
-    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason(), standings: [] });
+    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ unranked: [], minGames: 3, season: makeSeason(), standings: [] });
   }
   if (!vi.isMockFunction(api.listNotifications)) {
     vi.spyOn(api, 'listNotifications').mockResolvedValue({ notifications: [] });

@@ -36,6 +36,8 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
       // No built web app in tests: the API answers on its own.
       WEB_DIST_DIR: '/nonexistent',
     }),
+    // Everyone is ranked straight away unless a test is about the minimum (see season.routes.test.ts).
+    leaderboardMinGames: 0,
     ...overrides,
   };
 }

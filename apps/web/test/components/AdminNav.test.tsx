@@ -10,7 +10,7 @@ describe('AdminNav', () => {
   it('switches between the users and seasons sections', async () => {
     vi.spyOn(api, 'listUsers').mockResolvedValue({ users: [] });
     vi.spyOn(api, 'listSeasons').mockResolvedValue({ seasons: [makeSeason()] });
-    vi.spyOn(api, 'getStandings').mockResolvedValue({ season: makeSeason(), standings: [] });
+    vi.spyOn(api, 'getStandings').mockResolvedValue({ unranked: [], minGames: 3, season: makeSeason(), standings: [] });
     renderApp('/admin', admin);
     const user = userEvent.setup();
 

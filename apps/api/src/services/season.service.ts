@@ -6,6 +6,7 @@ import {
   type SeasonLeaderUsage,
   type StartSeasonInput,
   type Standing,
+  type UnrankedPlayer,
 } from '@swu/shared';
 import { isActive, toPublicSeason, type Season } from '../models/season.model.js';
 import { gamesPlayed, type RatedPlayer } from '../models/playerRating.model.js';
@@ -88,17 +89,32 @@ export async function findSeasonOr404(id: string, ctx: AppContext): Promise<Seas
   return season;
 }
 
-async function rankedPlayers(season: Season, ctx: AppContext): Promise<Standing[]> {
-  // Players rejected after the season started drop out of the live standings; ended seasons stay as they were.
-  return rankPlayers(
-    await ctx.ratings.listForSeason(season.id, { onlyApproved: isActive(season) }),
-    await seasonVariety(season.id, ctx),
-  );
+/**
+ * Splits a season's players into the ranked standings (at least `minGames` confirmed games) and the rest.
+ * Players rejected after the season started drop out of the live standings; ended seasons stay as they were.
+ */
+async function seasonTable(
+  season: Season,
+  ctx: AppContext,
+): Promise<{ standings: Standing[]; unranked: UnrankedPlayer[] }> {
+  const minGames = ctx.config.leaderboardMinGames;
+  const players = await ctx.ratings.listForSeason(season.id, { onlyApproved: isActive(season) });
+  const variety = await seasonVariety(season.id, ctx);
+  const qualifies = (p: (typeof players)[number]) => gamesPlayed(p) >= minGames;
+
+  const unranked = rankPlayers(players.filter((p) => !qualifies(p)), variety)
+    .map(({ rank: _rank, ...player }) => player)
+    .sort((a, b) => b.gamesPlayed - a.gamesPlayed || b.rating - a.rating || a.displayName.localeCompare(b.displayName));
+  return { standings: rankPlayers(players.filter(qualifies), variety), unranked };
 }
 
 export async function getStandings(seasonId: string, ctx: AppContext): Promise<SeasonStandings> {
   const season = await findSeasonOr404(seasonId, ctx);
-  return { season: toPublicSeason(season), standings: await rankedPlayers(season, ctx) };
+  return {
+    season: toPublicSeason(season),
+    ...(await seasonTable(season, ctx)),
+    minGames: ctx.config.leaderboardMinGames,
+  };
 }
 
 /** The player's results in every season they took part in, newest first. */
@@ -108,7 +124,7 @@ export async function getPlayerResults(userId: string, ctx: AppContext): Promise
   for (const season of await ctx.seasons.list()) {
     const entry = entries.get(season.id);
     if (!entry) continue;
-    const rank = (await rankedPlayers(season, ctx)).find((s) => s.userId === userId)?.rank ?? 0;
+    const rank = (await seasonTable(season, ctx)).standings.find((s) => s.userId === userId)?.rank ?? null;
     results.push({
       season: toPublicSeason(season),
       rank,

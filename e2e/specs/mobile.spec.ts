@@ -8,18 +8,21 @@ test.use(pixel7);
 async function rivalry(pageAs: (u: TestUser) => Promise<Page>, rey: TestUser, kylo: TestUser) {
   const reyPage = await pageAs(rey);
   const kyloPage = await pageAs(kylo);
-  const res = await reyPage.request.post('/api/matches', {
-    data: {
-      leaderId: 'luke-skywalker-faithful-friend',
-      baseId: 'echo-base',
-      opponentId: kylo.id,
-      opponentLeaderId: 'darth-vader-dark-lord-of-the-sith',
-      opponentBaseId: 'command-center',
-      result: 'win',
-    },
-  });
-  const { match } = await res.json();
-  expect((await kyloPage.request.post(`/api/matches/${match.id}/confirm`)).status()).toBe(200);
+  // Three games: enough for both to be ranked.
+  for (let i = 0; i < 3; i++) {
+    const res = await reyPage.request.post('/api/matches', {
+      data: {
+        leaderId: 'luke-skywalker-faithful-friend',
+        baseId: 'echo-base',
+        opponentId: kylo.id,
+        opponentLeaderId: 'darth-vader-dark-lord-of-the-sith',
+        opponentBaseId: 'command-center',
+        result: 'win',
+      },
+    });
+    const { match } = await res.json();
+    expect((await kyloPage.request.post(`/api/matches/${match.id}/confirm`)).status()).toBe(200);
+  }
 }
 
 test.describe('on a phone', () => {
@@ -52,8 +55,8 @@ test.describe('on a phone', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Rey', exact: true }).click();
     const player = page.getByRole('dialog', { name: 'Rey' });
-    await expect(player).toContainText('1216');
     await expect(player).toContainText('100%');
+    await expect(player.getByText('Played').locator('xpath=following-sibling::dd')).toHaveText('3');
     await player.getByRole('button', { name: 'Close' }).click();
     await expect(player).toBeHidden();
 

@@ -92,15 +92,24 @@ export interface Standing {
   badges: BadgeId[];
 }
 
+/** A player in the season who has not played enough games to be ranked yet. */
+export type UnrankedPlayer = Omit<Standing, 'rank'>;
+
 export interface SeasonStandings {
   season: Season;
+  /** Players with at least `minGames` confirmed games, ranked among themselves. */
   standings: Standing[];
+  /** Everyone else in the season, most games first. */
+  unranked: UnrankedPlayer[];
+  /** Confirmed games needed to appear in the standings. */
+  minGames: number;
 }
 
 /** The logged-in player's result in one season. */
 export interface SeasonResult {
   season: Season;
-  rank: number;
+  /** Null while the player has fewer games than the season's minimum to be ranked. */
+  rank: number | null;
   rating: number;
   wins: number;
   losses: number;

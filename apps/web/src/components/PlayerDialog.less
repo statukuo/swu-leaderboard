@@ -11,6 +11,17 @@
     letter-spacing: 0.02em;
   }
 
+  &__unranked {
+    margin-left: 0;
+    border-color: fade(@color-accent, 60%);
+    background: fade(@color-accent, 12%);
+    color: @color-accent;
+  }
+
+  &__missing {
+    margin: (@space * 1.5) 0 0;
+  }
+
   &__rating {
     display: flex;
     align-items: baseline;

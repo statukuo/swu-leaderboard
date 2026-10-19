@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { PASSWORD_MIN_LENGTH } from '@swu/shared';
 import { api, errorMessage } from '../services/api';
+import { ResendVerification } from '../components/ResendVerification';
 
 export function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -33,6 +34,11 @@ export function RegisterPage() {
           We sent a confirmation link to {email}. Once you confirm your email, an admin needs to approve
           your account before you can log in.
         </p>
+        <div className="card">
+          <h2>Didn't get the email?</h2>
+          <p className="muted">Check your spam folder first. The link is valid for 24 hours.</p>
+          <ResendVerification email={email} />
+        </div>
         <Link to="/login">Go to log in</Link>
       </section>
     );

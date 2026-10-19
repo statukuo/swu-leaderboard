@@ -1,12 +1,25 @@
 import { useId } from 'react';
-import { BADGES, type Standing } from '@swu/shared';
+import { BADGES, type Standing, type UnrankedPlayer } from '@swu/shared';
 import { Modal } from './Modal';
 import './PlayerDialog.less';
 
-/** Popup with a player's full line in the standings. Used on phones, where the table only shows rank and rating. */
-export function PlayerDialog({ standing, onClose }: { standing: Standing | null; onClose: () => void }) {
+/**
+ * Popup with a player's full line in the standings: used on phones, where the table only shows rank and rating,
+ * and for players who are not ranked yet.
+ */
+export function PlayerDialog({
+  standing,
+  minGames,
+  onClose,
+}: {
+  standing: Standing | UnrankedPlayer | null;
+  minGames: number;
+  onClose: () => void;
+}) {
   const titleId = useId();
   const s = standing;
+  const rank = s && 'rank' in s ? s.rank : null;
+  const missing = s ? Math.max(0, minGames - s.gamesPlayed) : 0;
   const winRate = s && s.gamesPlayed > 0 ? `${Math.round((s.wins / s.gamesPlayed) * 100)}%` : '—';
 
   return (
@@ -14,9 +27,13 @@ export function PlayerDialog({ standing, onClose }: { standing: Standing | null;
       {s && (
         <div className="player-dialog__body">
           <div className="modal-header">
-            <span className={`leaderboard__medal${s.rank <= 3 && s.gamesPlayed > 0 ? ` leaderboard__medal--${s.rank}` : ''}`}>
-              {s.rank}
-            </span>
+            {rank !== null ? (
+              <span className={`leaderboard__medal${rank <= 3 && s.gamesPlayed > 0 ? ` leaderboard__medal--${rank}` : ''}`}>
+                {rank}
+              </span>
+            ) : (
+              <span className="badge player-dialog__unranked">Unranked</span>
+            )}
             <h2 id={titleId} className="player-dialog__name">
               {s.displayName}
             </h2>
@@ -24,6 +41,12 @@ export function PlayerDialog({ standing, onClose }: { standing: Standing | null;
               ✕
             </button>
           </div>
+
+          {rank === null && (
+            <p className="muted player-dialog__missing">
+              {missing} more confirmed {missing === 1 ? 'game' : 'games'} to appear on the leaderboard.
+            </p>
+          )}
 
           <p className="player-dialog__rating">
             <span className="player-dialog__rating-value">{s.rating}</span>

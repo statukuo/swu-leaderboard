@@ -3,6 +3,8 @@ import { toPublicUser } from '../models/user.model.js';
 import {
   adminUpdateUser,
   approveUser,
+  adminConfirmEmail,
+  adminResendVerification,
   deactivateUser,
   findUserOr404,
   listUsers,
@@ -42,5 +44,16 @@ export function adminController(ctx: AppContext) {
     res.json({ user: toPublicUser(await deactivateUser(user, req.user!, ctx)) });
   };
 
-  return { list, approve, reject, update, deactivate };
+  const resendVerification: RequestHandler<IdParams> = async (req, res) => {
+    const user = await findUserOr404(req.params.id, ctx);
+    await adminResendVerification(user, ctx);
+    res.status(202).json({});
+  };
+
+  const confirmEmail: RequestHandler<IdParams> = async (req, res) => {
+    const user = await findUserOr404(req.params.id, ctx);
+    res.json({ user: toPublicUser(await adminConfirmEmail(user, ctx)) });
+  };
+
+  return { list, approve, reject, update, deactivate, resendVerification, confirmEmail };
 }

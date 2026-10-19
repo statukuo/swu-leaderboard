@@ -6,6 +6,8 @@ import { makeLeaderUsage, makeSeason, makeStanding, makeUser, renderApp } from '
 describe('HomePage', () => {
   it('shows the leaderboard with the player’s own row highlighted', async () => {
     vi.spyOn(api, 'getLeaderboard').mockResolvedValue({
+      unranked: [],
+      minGames: 3,
       season: makeSeason(),
       standings: [
         makeStanding({ userId: 'u2', displayName: 'Kylo', rating: 1216 }),

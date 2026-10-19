@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { api, ApiRequestError, errorMessage } from '../services/api';
+import { ApiRequestError, errorMessage } from '../services/api';
+import { ResendVerification } from '../components/ResendVerification';
 import { useAuth } from '../hooks/useAuth';
 
 export function LoginPage() {
@@ -10,13 +11,12 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [needsVerification, setNeedsVerification] = useState(false);
-  const [resent, setResent] = useState(false);
+  const [showResend, setShowResend] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setNeedsVerification(false);
-    setResent(false);
     setSubmitting(true);
     try {
       // Once the user is set, the /login route redirects to home.
@@ -25,15 +25,6 @@ export function LoginPage() {
       setError(errorMessage(err));
       setNeedsVerification(err instanceof ApiRequestError && err.code === 'EMAIL_NOT_VERIFIED');
       setSubmitting(false);
-    }
-  }
-
-  async function handleResend() {
-    try {
-      await api.resendVerification(email);
-      setResent(true);
-    } catch (err) {
-      setError(errorMessage(err));
     }
   }
 
@@ -60,16 +51,7 @@ export function LoginPage() {
             {error}
           </p>
         )}
-        {needsVerification &&
-          (resent ? (
-            <p className="alert alert--success" role="status">
-              A new confirmation link is on its way.
-            </p>
-          ) : (
-            <button type="button" className="btn" onClick={handleResend}>
-              Resend confirmation email
-            </button>
-          ))}
+        {needsVerification && <ResendVerification email={email} />}
         <button type="submit" className="btn btn--primary" disabled={submitting}>
           Log in
         </button>
@@ -77,6 +59,22 @@ export function LoginPage() {
           No account yet? <Link to="/register">Create one</Link>
         </p>
       </form>
+
+      {!needsVerification && (
+        <div className="login__resend">
+          {showResend ? (
+            <div className="card">
+              <h2>Resend confirmation email</h2>
+              <p className="muted">Enter the email you signed up with and we will send a new confirmation link.</p>
+              <ResendVerification label="Send me a new link" />
+            </div>
+          ) : (
+            <button type="button" className="link-button" onClick={() => setShowResend(true)}>
+              Didn't get the confirmation email?
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

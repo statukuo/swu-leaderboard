@@ -105,39 +105,55 @@ function RenameSeasonForm({ season, onRenamed }: { season: Season; onRenamed: ()
   );
 }
 
-/** Ratings are calculated from the confirmed matches; correct a match in Admin → Matches to change them. */
+/**
+ * Ratings are calculated from the confirmed matches; correct a match in Admin → Matches to change them.
+ * Admins see everyone: players below the minimum number of games are listed last, without a position.
+ */
 function StandingsTable({ data }: { data: SeasonStandings }) {
-  if (data.standings.length === 0) return <p>No players in this season.</p>;
+  const rows = [...data.standings, ...data.unranked.map((p) => ({ ...p, rank: null }))];
+  if (rows.length === 0) return <p>No players in this season.</p>;
 
   return (
-    <div className="table-wrap">
-      <table className="table" aria-label={`Standings of ${data.season.name}`}>
-        <thead>
-          <tr>
-            <th className="num">#</th>
-            <th>Player</th>
-            <th className="num">Rating</th>
-            <th className="num">W</th>
-            <th className="num">L</th>
-            <th className="num">D</th>
-            <th className="num">Games</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.standings.map((s) => (
-            <tr key={s.userId} data-testid={`standing-${s.displayName}`}>
-              <td className="num">{s.rank}</td>
-              <td>{s.displayName}</td>
-              <td className="num">{s.rating}</td>
-              <td className="num">{s.wins}</td>
-              <td className="num">{s.losses}</td>
-              <td className="num">{s.draws}</td>
-              <td className="num">{s.gamesPlayed}</td>
+    <>
+      <div className="table-wrap">
+        <table className="table" aria-label={`Standings of ${data.season.name}`}>
+          <thead>
+            <tr>
+              <th className="num">#</th>
+              <th>Player</th>
+              <th className="num">Rating</th>
+              <th className="num">W</th>
+              <th className="num">L</th>
+              <th className="num">D</th>
+              <th className="num">Games</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((s) => (
+              <tr
+                key={s.userId}
+                data-testid={`standing-${s.displayName}`}
+                className={s.rank === null ? 'seasons__unranked' : undefined}
+              >
+                <td className="num">{s.rank ?? <span title={`Fewer than ${data.minGames} games`}>—</span>}</td>
+                <td>{s.displayName}</td>
+                <td className="num">{s.rating}</td>
+                <td className="num">{s.wins}</td>
+                <td className="num">{s.losses}</td>
+                <td className="num">{s.draws}</td>
+                <td className="num">{s.gamesPlayed}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {data.unranked.length > 0 && (
+        <p className="muted">
+          Players with fewer than {data.minGames} confirmed games (no position) are not shown on the public
+          leaderboard yet.
+        </p>
+      )}
+    </>
   );
 }
 

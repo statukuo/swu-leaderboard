@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { api, errorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
+import { ResendVerification } from '../components/ResendVerification';
 
 type State = { kind: 'loading' } | { kind: 'done'; approved: boolean } | { kind: 'error'; message: string };
 
@@ -46,9 +47,10 @@ export function VerifyEmailPage() {
           <p className="alert alert--error" role="alert">
             {state.message}
           </p>
-          <p>
-            You can request a new link from the <Link to="/login">log in</Link> page.
-          </p>
+          <div className="card">
+            <h2>Get a new link</h2>
+            <ResendVerification label="Send me a new link" />
+          </div>
         </>
       )}
     </section>

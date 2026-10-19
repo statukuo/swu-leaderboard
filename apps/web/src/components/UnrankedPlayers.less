@@ -1,0 +1,122 @@
+@import '../styles/variables.less';
+
+.unranked {
+  margin-top: @space * 3;
+  padding-top: @space * 2;
+  border-top: 1px dashed @color-border-strong;
+
+  &__header {
+    display: flex;
+    align-items: baseline;
+    gap: @space * 1.5;
+    flex-wrap: wrap;
+    margin-bottom: @space * 1.5;
+
+    h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      color: @color-accent;
+      letter-spacing: 0.15em;
+    }
+  }
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: @space;
+    padding: (@space * 0.75) (@space * 1.25);
+    border: 1px solid @color-border;
+    border-radius: 999px;
+    background: fade(@color-surface-3, 45%);
+    color: @color-text;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.2;
+
+    button& {
+      cursor: pointer;
+      transition:
+        border-color 0.15s,
+        background 0.15s;
+
+      &:hover {
+        border-color: @color-accent;
+        background: fade(@color-surface-3, 80%);
+      }
+      &:focus-visible {
+        .focus-ring();
+      }
+    }
+
+    &--me {
+      border-color: fade(@color-primary, 70%);
+      box-shadow: 0 0 12px fade(@color-primary, 20%);
+    }
+  }
+
+  &__name {
+    font-weight: 600;
+  }
+
+  &__rating {
+    .display-text(700, 0.02em);
+    color: @color-muted;
+  }
+
+  &__dots {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  &__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid @color-border-strong;
+
+    &--done {
+      border-color: @color-accent;
+      background: @color-accent;
+      box-shadow: 0 0 6px fade(@color-accent, 60%);
+    }
+  }
+
+  &__progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: @color-muted;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: @color-border-strong;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      background: @color-accent;
+      box-shadow: 0 0 6px fade(@color-accent, 60%);
+    }
+  }
+
+  &__me {
+    .display-text(600, 0.06em);
+    color: @color-primary;
+    font-size: 0.72rem;
+  }
+}

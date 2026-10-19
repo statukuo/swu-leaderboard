@@ -19,6 +19,7 @@ describe('loadConfig', () => {
       isProduction: false,
       loginRateLimit: { windowMinutes: 15, maxPerAccount: 5, maxPerIp: 20 },
       registerRateLimit: { windowMinutes: 60, max: 10 },
+      leaderboardMinGames: 3,
       eloKFactor: 32,
       familiarity: { maxBonus: 60, scaleGames: 10 },
       rematch: { freeGames: 3, decay: 0.8, minFactor: 0.2, windowDays: 7 },
@@ -44,6 +45,7 @@ describe('loadConfig', () => {
       ELO_K_FACTOR: '24',
       REGISTER_RATE_WINDOW_MINUTES: '30',
       REGISTER_MAX_PER_IP: '3',
+      LEADERBOARD_MIN_GAMES: '5',
       MATCH_AUTO_CONFIRM_HOURS: '48',
       FAMILIARITY_MAX_BONUS: '40',
       FAMILIARITY_SCALE_GAMES: '5',
@@ -63,6 +65,7 @@ describe('loadConfig', () => {
     expect(config.loginRateLimit).toEqual({ windowMinutes: 5, maxPerAccount: 2, maxPerIp: 9 });
     expect(config.eloKFactor).toBe(24);
     expect(config.registerRateLimit).toEqual({ windowMinutes: 30, max: 3 });
+    expect(config.leaderboardMinGames).toBe(5);
     expect(config.matchAutoConfirmHours).toBe(48);
     expect(config.familiarity).toEqual({ maxBonus: 40, scaleGames: 5 });
     expect(config.rematch).toEqual({ freeGames: 2, decay: 0.5, minFactor: 0.1, windowDays: 3 });
@@ -72,6 +75,11 @@ describe('loadConfig', () => {
       repeatedOpponent: { count: 8, hours: 12 },
     });
     expect(config.webDistDir).toBe('/srv/web');
+  });
+
+  it('never uses a negative minimum number of games', () => {
+    expect(loadConfig({ LEADERBOARD_MIN_GAMES: '-2' }).leaderboardMinGames).toBe(0);
+    expect(loadConfig({ LEADERBOARD_MIN_GAMES: '0' }).leaderboardMinGames).toBe(0);
   });
 
   it('strips trailing slashes from APP_URL', () => {

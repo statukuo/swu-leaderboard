@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { BADGES, type SeasonStandings, type Standing } from '@swu/shared';
+import { BADGES, type SeasonStandings, type Standing, type UnrankedPlayer } from '@swu/shared';
 import { SMALL_SCREEN, useMediaQuery } from '../hooks/useMediaQuery';
 import { PlayerDialog } from './PlayerDialog';
+import { UnrankedPlayers } from './UnrankedPlayers';
 import { api, ApiRequestError, errorMessage } from '../services/api';
 import './Leaderboard.less';
 
@@ -10,7 +11,7 @@ type State = { kind: 'loading' } | { kind: 'ready'; data: SeasonStandings } | { 
 /** The current season's standings. Public: works logged in or not. */
 export function Leaderboard({ highlightUserId }: { highlightUserId?: string }) {
   const [state, setState] = useState<State>({ kind: 'loading' });
-  const [selected, setSelected] = useState<Standing | null>(null);
+  const [selected, setSelected] = useState<Standing | UnrankedPlayer | null>(null);
   // Phones only show rank, name and rating; tapping a name opens the details.
   const compact = useMediaQuery(SMALL_SCREEN);
 
@@ -37,7 +38,7 @@ export function Leaderboard({ highlightUserId }: { highlightUserId?: string }) {
     );
   }
 
-  const { season, standings } = state.data;
+  const { season, standings, unranked, minGames } = state.data;
   return (
     <section className="leaderboard card" aria-labelledby="leaderboard-title">
       <div className="leaderboard__header">
@@ -45,7 +46,11 @@ export function Leaderboard({ highlightUserId }: { highlightUserId?: string }) {
         <span className="muted">Since {new Date(season.startedAt).toLocaleDateString()}</span>
       </div>
       {standings.length === 0 ? (
-        <p>No players yet.</p>
+        <p>
+          {unranked.length === 0
+            ? 'No players yet.'
+            : `No one is ranked yet: players need ${minGames} confirmed ${minGames === 1 ? 'game' : 'games'} to appear here.`}
+        </p>
       ) : (
         <div className="table-wrap">
           <table className="table" aria-label={`Leaderboard of ${season.name}`}>
@@ -126,7 +131,8 @@ export function Leaderboard({ highlightUserId }: { highlightUserId?: string }) {
         </div>
       )}
       {compact && standings.length > 0 && <p className="muted leaderboard__hint">Tap a player to see their stats.</p>}
-      <PlayerDialog standing={selected} onClose={() => setSelected(null)} />
+      <UnrankedPlayers players={unranked} minGames={minGames} highlightUserId={highlightUserId} onSelect={setSelected} />
+      <PlayerDialog standing={selected} minGames={minGames} onClose={() => setSelected(null)} />
       <p className="muted leaderboard__note">
         Ratings take leader experience into account: beating someone with a leader you play a lot earns fewer points
         than winning with a leader you are still learning, especially against a player who knows their leader well.

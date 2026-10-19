@@ -59,7 +59,6 @@ export const api = {
   resendVerification: (email: string) => request<void>('POST', '/auth/resend-verification', { email }),
 
   updateProfile: (input: UpdateProfileInput) => request<UserResponse>('PATCH', '/account', input),
-  resendMyVerification: () => request<void>('POST', '/account/resend-verification'),
   /** The logged-in player's record per leader in a season ("current" by default). */
   myLeaders: (season = 'current') =>
     request<{ leaders: LeaderRecord[] }>('GET', `/account/leaders?season=${encodeURIComponent(season)}`),
@@ -72,6 +71,10 @@ export const api = {
   rejectUser: (id: string) => request<UserResponse>('POST', `/admin/users/${id}/reject`),
   updateUser: (id: string, input: AdminUpdateUserInput) =>
     request<UserResponse>('PATCH', `/admin/users/${id}`, input),
+  /** Admin: send a new confirmation link to a pending, unconfirmed account. */
+  adminResendVerification: (id: string) => request<void>('POST', `/admin/users/${id}/resend-verification`),
+  /** Admin: mark an account's email as confirmed without the link. */
+  adminConfirmEmail: (id: string) => request<UserResponse>('POST', `/admin/users/${id}/confirm-email`),
   deactivateUser: (id: string) => request<UserResponse>('POST', `/admin/users/${id}/deactivate`),
 
   listPlayers: () => request<{ players: Player[] }>('GET', '/players'),

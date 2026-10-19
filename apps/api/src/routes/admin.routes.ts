@@ -13,6 +13,8 @@ export function adminRoutes(ctx: AppContext): Router {
   router.post('/users/:id/approve', c.approve);
   router.post('/users/:id/reject', c.reject);
   router.patch('/users/:id', c.update);
+  router.post('/users/:id/resend-verification', c.resendVerification);
+  router.post('/users/:id/confirm-email', c.confirmEmail);
   // Users are deactivated, never deleted, so their matches and everyone's ratings stay intact.
   router.post('/users/:id/deactivate', c.deactivate);
 

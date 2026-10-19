@@ -1,3 +1,4 @@
+import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp, createUser, signIn, type Agent, type TestApp } from '../support/app.js';
 
@@ -152,5 +153,102 @@ describe('season routes', () => {
       badges: ['explorer', 'versatile'],
     });
     expect(standings.find((s: { userId: string }) => s.userId === kylo.user.id)).toMatchObject({ leadersPlayed: 1, badges: [] });
+  });
+
+  describe('minimum games to be ranked', () => {
+    const DECKS = {
+      leaderId: 'luke-skywalker-faithful-friend',
+      baseId: 'echo-base',
+      opponentLeaderId: 'darth-vader-dark-lord-of-the-sith',
+      opponentBaseId: 'command-center',
+    };
+
+    beforeEach(async () => {
+      await t.close();
+      // The real default: 3 confirmed games.
+      t = await createTestApp({ leaderboardMinGames: 3 });
+      ({ agent: admin } = await signIn(t, { role: 'admin', displayName: 'Admin' }));
+    });
+
+    async function play(a: Awaited<ReturnType<typeof signIn>>, b: Awaited<ReturnType<typeof signIn>>, result: 'win' | 'loss' | 'draw', confirm = true) {
+      const res = await a.agent.post('/api/matches').send({ ...DECKS, opponentId: b.user.id, result });
+      if (confirm) await b.agent.post(`/api/matches/${res.body.match.id}/confirm`).expect(200);
+    }
+
+    it('ranks only players with enough confirmed games, and lists the rest as unranked', async () => {
+      const rey = await signIn(t, { displayName: 'Rey' });
+      const kylo = await signIn(t, { displayName: 'Kylo' });
+      const finn = await signIn(t, { displayName: 'Finn' });
+      for (let i = 0; i < 3; i++) await play(rey, kylo, 'win');
+      await play(finn, rey, 'loss');
+      // Pending games do not count.
+      await play(finn, kylo, 'win', false);
+
+      const res = await admin.get('/api/seasons/current/standings');
+      expect(res.body.minGames).toBe(3);
+      expect(res.body.standings.map((s: { displayName: string; rank: number; gamesPlayed: number }) => [s.displayName, s.rank, s.gamesPlayed])).toEqual([
+        ['Rey', 1, 4],
+        ['Kylo', 2, 3],
+      ]);
+      expect(res.body.unranked.map((p: { displayName: string; gamesPlayed: number }) => [p.displayName, p.gamesPlayed])).toEqual([
+        ['Finn', 1],
+        ['Admin', 0],
+      ]);
+      expect(res.body.unranked[0]).not.toHaveProperty('rank');
+      expect(res.body.unranked[0]).toMatchObject({ rating: expect.any(Number), wins: 0, losses: 1, leadersPlayed: 1 });
+    });
+
+    it('orders unranked players by games, then rating, then name', async () => {
+      await createUser(t.ctx, { displayName: 'Zed' });
+      await createUser(t.ctx, { displayName: 'Abe' });
+      const season = (await t.ctx.seasons.findActive())!;
+      const high = await createUser(t.ctx, { displayName: 'Mid' });
+      await t.ctx.ratings.update(season.id, high.id, { rating: 1300 });
+
+      const names = (await admin.get('/api/seasons/current/standings')).body.unranked.map((p: { displayName: string }) => p.displayName);
+      expect(names).toEqual(['Mid', 'Abe', 'Admin', 'Zed']);
+    });
+
+    it('applies to the public leaderboard and the player’s own seasons', async () => {
+      const rey = await signIn(t, { displayName: 'Rey' });
+      const kylo = await signIn(t, { displayName: 'Kylo' });
+      await play(rey, kylo, 'win');
+
+      const pub = (await request(t.app).get('/api/leaderboard')).body;
+      expect(pub.standings).toEqual([]);
+      expect(pub.unranked.map((p: { displayName: string }) => p.displayName)).toContain('Rey');
+
+      // Not ranked yet: no position.
+      expect((await rey.agent.get('/api/account/seasons')).body.results[0]).toMatchObject({ rank: null, gamesPlayed: 1 });
+
+      for (let i = 0; i < 2; i++) await play(rey, kylo, 'draw');
+      expect((await rey.agent.get('/api/account/seasons')).body.results[0]).toMatchObject({ rank: 1, gamesPlayed: 3 });
+    });
+
+    it('counts positions among ranked players only', async () => {
+      const rey = await signIn(t, { displayName: 'Rey' });
+      const kylo = await signIn(t, { displayName: 'Kylo' });
+      const finn = await signIn(t, { displayName: 'Finn' });
+      // Finn is rated highest but has too few games.
+      await play(finn, kylo, 'win');
+      for (let i = 0; i < 3; i++) await play(rey, kylo, 'draw');
+
+      const { standings, unranked } = (await admin.get('/api/seasons/current/standings')).body;
+      expect(standings.map((s: { displayName: string; rank: number }) => [s.displayName, s.rank])).toEqual([
+        ['Rey', 1],
+        ['Kylo', 2],
+      ]);
+      expect(unranked[0].displayName).toBe('Finn');
+      expect(unranked[0].rating).toBeGreaterThan(standings[0].rating);
+    });
+
+    it('can be turned off', async () => {
+      await t.close();
+      t = await createTestApp({ leaderboardMinGames: 0 });
+      ({ agent: admin } = await signIn(t, { role: 'admin', displayName: 'Admin' }));
+      const res = await admin.get('/api/seasons/current/standings');
+      expect(res.body).toMatchObject({ minGames: 0, unranked: [] });
+      expect(res.body.standings).toHaveLength(1);
+    });
   });
 });

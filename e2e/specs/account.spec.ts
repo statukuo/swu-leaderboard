@@ -12,7 +12,8 @@ test.describe('account', () => {
     const seasons = page.getByRole('table', { name: 'My seasons' });
     await expect(seasons.getByRole('row').nth(1)).toContainText('Season 1');
     await expect(seasons.getByRole('row').nth(1)).toContainText('current');
-    await expect(seasons.getByRole('row').nth(1)).toContainText('#1');
+    // No games yet, so no position (3 confirmed games are needed to be ranked).
+    await expect(seasons.getByRole('row').nth(1).getByRole('cell').nth(1)).toHaveText('—');
     await expect(seasons.getByRole('row').nth(1)).toContainText('1200');
   });
 

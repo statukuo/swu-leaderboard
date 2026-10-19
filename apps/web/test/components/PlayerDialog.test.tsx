@@ -7,7 +7,7 @@ import { makeStanding } from '../support/utils';
 
 describe('PlayerDialog', () => {
   it('shows nothing without a player', () => {
-    render(<PlayerDialog standing={null} onClose={vi.fn()} />);
+    render(<PlayerDialog standing={null} minGames={3} onClose={vi.fn()} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -23,7 +23,7 @@ describe('PlayerDialog', () => {
       leadersPlayed: 5,
       badges: ['explorer'],
     });
-    const { container } = render(<PlayerDialog standing={standing} onClose={vi.fn()} />);
+    const { container } = render(<PlayerDialog standing={standing} minGames={3} onClose={vi.fn()} />);
     const dialog = screen.getByRole('dialog', { name: 'Rey' });
 
     expect(within(dialog).getByText('1250')).toBeInTheDocument();
@@ -40,7 +40,7 @@ describe('PlayerDialog', () => {
   });
 
   it('has no medal or win rate before any game', () => {
-    const { container } = render(<PlayerDialog standing={makeStanding({ gamesPlayed: 0 })} onClose={vi.fn()} />);
+    const { container } = render(<PlayerDialog standing={makeStanding({ gamesPlayed: 0 })} minGames={3} onClose={vi.fn()} />);
     expect(within(screen.getByRole('dialog')).getByText('Win rate').nextElementSibling).toHaveTextContent('—');
     expect(container.querySelector('[class*="leaderboard__medal--"]')).toBeNull();
     expect(container.querySelector('.player-dialog__badges')).toBeNull();
@@ -48,8 +48,28 @@ describe('PlayerDialog', () => {
 
   it('closes with its button', async () => {
     const onClose = vi.fn();
-    render(<PlayerDialog standing={makeStanding()} onClose={onClose} />);
+    render(<PlayerDialog standing={makeStanding()} minGames={3} onClose={onClose} />);
     await userEvent.setup().click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('shows unranked players without a position, with the games still needed', () => {
+    const { rank: _rank, ...unranked } = makeStanding({ displayName: 'Finn', gamesPlayed: 1, wins: 1 });
+    const { container } = render(<PlayerDialog standing={unranked} minGames={3} onClose={vi.fn()} />);
+    const dialog = screen.getByRole('dialog', { name: 'Finn' });
+    expect(within(dialog).getByText('Unranked')).toBeInTheDocument();
+    expect(within(dialog).getByText('2 more confirmed games to appear on the leaderboard.')).toBeInTheDocument();
+    expect(container.querySelector('.leaderboard__medal')).toBeNull();
+  });
+
+  it('says "1 more game" in the singular', () => {
+    const { rank: _rank, ...unranked } = makeStanding({ gamesPlayed: 2 });
+    render(<PlayerDialog standing={unranked} minGames={3} onClose={vi.fn()} />);
+    expect(screen.getByText('1 more confirmed game to appear on the leaderboard.')).toBeInTheDocument();
+  });
+
+  it('does not mention missing games for ranked players', () => {
+    render(<PlayerDialog standing={makeStanding()} minGames={3} onClose={vi.fn()} />);
+    expect(screen.queryByText(/to appear on the leaderboard/)).not.toBeInTheDocument();
   });
 });

@@ -40,14 +40,21 @@ describe('AccountPage', () => {
     expect(await within(form).findByRole('alert')).toHaveTextContent('Current password is incorrect');
   });
 
-  it('shows a notice with resend when the email is not confirmed', async () => {
-    const resend = vi.spyOn(api, 'resendMyVerification').mockResolvedValue(undefined);
+  it('no longer shows its own email notice: the login page handles resending', async () => {
     renderApp('/account', makeUser({ emailVerified: false }));
+    await screen.findByRole('heading', { name: 'My account' });
+    expect(screen.queryByRole('region', { name: 'Email not confirmed' })).not.toBeInTheDocument();
+  });
 
-    const notice = await screen.findByRole('region', { name: 'Email not confirmed' });
-    await userEvent.setup().click(within(notice).getByRole('button', { name: 'Resend confirmation email' }));
-    expect(resend).toHaveBeenCalled();
-    expect(await within(notice).findByRole('status')).toHaveTextContent('Confirmation email sent');
+  it('shows no position for seasons where the player is not ranked yet', async () => {
+    vi.spyOn(api, 'mySeasonResults').mockResolvedValue({
+      results: [{ season: makeSeason(), rank: null, rating: 1216, wins: 1, losses: 0, draws: 0, gamesPlayed: 1 }],
+    });
+    renderApp('/account', makeUser());
+    const table = await screen.findByRole('table', { name: 'My seasons' });
+    const cell = within(table).getAllByRole('row')[1]!.querySelectorAll('td')[1]!;
+    expect(cell).toHaveTextContent('—');
+    expect(cell.querySelector('[title]')).toHaveAttribute('title', 'Not enough games to be ranked');
   });
 
   it('shows the email as fixed', async () => {

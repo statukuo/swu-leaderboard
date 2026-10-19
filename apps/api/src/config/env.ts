@@ -13,6 +13,8 @@ export interface Config {
   loginRateLimit: { windowMinutes: number; maxPerAccount: number; maxPerIp: number };
   /** Sign-ups allowed per IP address in the window. */
   registerRateLimit: { windowMinutes: number; max: number };
+  /** Confirmed games a player needs in a season to appear in its standings. */
+  leaderboardMinGames: number;
   /** ELO K factor: the most points a single game can move a rating. */
   eloKFactor: number;
   /** Hidden rating bonus for experience with a leader (see packages/shared/src/familiarity.ts). */
@@ -67,6 +69,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       windowMinutes: Number(env.REGISTER_RATE_WINDOW_MINUTES ?? 60),
       max: Number(env.REGISTER_MAX_PER_IP ?? 10),
     },
+    leaderboardMinGames: Math.max(0, Number(env.LEADERBOARD_MIN_GAMES ?? 3)),
     eloKFactor: Number(env.ELO_K_FACTOR ?? 32),
     familiarity: {
       maxBonus: Number(env.FAMILIARITY_MAX_BONUS ?? 60),

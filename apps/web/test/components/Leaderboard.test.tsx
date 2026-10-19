@@ -16,7 +16,7 @@ const standings = [
 
 describe('Leaderboard', () => {
   it('shows the current season’s standings', async () => {
-    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason({ name: 'Spark Cup' }), standings });
+    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ unranked: [], minGames: 3, season: makeSeason({ name: 'Spark Cup' }), standings });
     render(<Leaderboard />);
     expect(screen.getByText('Loading leaderboard…')).toBeInTheDocument();
 
@@ -33,7 +33,7 @@ describe('Leaderboard', () => {
   });
 
   it('marks the top three players who have played', async () => {
-    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason(), standings });
+    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ unranked: [], minGames: 3, season: makeSeason(), standings });
     render(<Leaderboard />);
     await screen.findByRole('table');
     expect(screen.getByTestId('leaderboard-Rey')).toHaveClass('leaderboard__top');
@@ -44,7 +44,7 @@ describe('Leaderboard', () => {
   });
 
   it('highlights the logged-in player', async () => {
-    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason(), standings });
+    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ unranked: [], minGames: 3, season: makeSeason(), standings });
     render(<Leaderboard highlightUserId="u2" />);
     const kylo = await screen.findByTestId('leaderboard-Kylo');
     expect(kylo).toHaveAttribute('aria-current', 'true');
@@ -53,7 +53,7 @@ describe('Leaderboard', () => {
   });
 
   it('says when nobody is rated yet', async () => {
-    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason(), standings: [] });
+    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ unranked: [], minGames: 3, season: makeSeason(), standings: [] });
     render(<Leaderboard />);
     expect(await screen.findByText('No players yet.')).toBeInTheDocument();
   });
@@ -72,6 +72,8 @@ describe('Leaderboard', () => {
 
   it('shows variety badges next to the player, explained on hover', async () => {
     vi.spyOn(api, 'getLeaderboard').mockResolvedValue({
+      unranked: [],
+      minGames: 3,
       season: makeSeason(),
       standings: [makeStanding({ displayName: 'Rey', leadersPlayed: 5, badges: ['explorer', 'versatile'] }), makeStanding({ rank: 2, userId: 'u2', displayName: 'Kylo' })],
     });
@@ -83,7 +85,7 @@ describe('Leaderboard', () => {
   });
 
   it('explains how ratings are adjusted', async () => {
-    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason(), standings });
+    vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ unranked: [], minGames: 3, season: makeSeason(), standings });
     render(<Leaderboard />);
     expect(await screen.findByText(/Ratings take leader experience into account/)).toHaveTextContent(
       /same opponent many times/,
@@ -94,6 +96,8 @@ describe('Leaderboard', () => {
     it('opens a player’s details from their name or row, instead of showing badges inline', async () => {
       mockMediaQuery(true);
       vi.spyOn(api, 'getLeaderboard').mockResolvedValue({
+        unranked: [],
+        minGames: 3,
         season: makeSeason(),
         standings: [{ ...standings[0]!, badges: ['explorer'] }, ...standings.slice(1)],
       });
@@ -110,6 +114,40 @@ describe('Leaderboard', () => {
 
       await user.click(within(screen.getByTestId('leaderboard-Kylo')).getByText('1200'));
       expect(screen.getByRole('dialog', { name: 'Kylo' })).toBeInTheDocument();
+    });
+  });
+
+  describe('players without enough games', () => {
+    const { rank: _rank, ...finn } = makeStanding({ userId: 'u9', displayName: 'Bodhi', rating: 1230, gamesPlayed: 1 });
+
+    it('lists them under the table and opens their details', async () => {
+      vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason(), standings, unranked: [finn], minGames: 3 });
+      render(<Leaderboard highlightUserId="u9" />);
+      const user = userEvent.setup();
+
+      expect(await screen.findByRole('heading', { name: 'On the way' })).toBeInTheDocument();
+      expect(screen.queryByTestId('leaderboard-Bodhi')).not.toBeInTheDocument();
+      expect(screen.getByText('2 more games')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Bodhi, rating 1230, 1 of 3 games' }));
+      const dialog = screen.getByRole('dialog', { name: 'Bodhi' });
+      expect(within(dialog).getByText('Unranked')).toBeInTheDocument();
+      expect(within(dialog).getByText('2 more confirmed games to appear on the leaderboard.')).toBeInTheDocument();
+    });
+
+    it('explains the minimum when nobody is ranked yet', async () => {
+      vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason(), standings: [], unranked: [finn], minGames: 3 });
+      render(<Leaderboard />);
+      expect(
+        await screen.findByText('No one is ranked yet: players need 3 confirmed games to appear here.'),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    });
+
+    it('uses the singular for a minimum of one game', async () => {
+      vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ season: makeSeason(), standings: [], unranked: [finn], minGames: 1 });
+      render(<Leaderboard />);
+      expect(await screen.findByText('No one is ranked yet: players need 1 confirmed game to appear here.')).toBeInTheDocument();
     });
   });
 });

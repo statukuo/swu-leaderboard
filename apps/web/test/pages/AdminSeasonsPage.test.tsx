@@ -15,7 +15,7 @@ const standings = [
 function mockSeasons() {
   vi.spyOn(api, 'listSeasons').mockResolvedValue({ seasons: [current, past] });
   return vi.spyOn(api, 'getStandings').mockImplementation(async (id) =>
-    id === 's2' ? { season: current, standings } : { season: past, standings: [makeStanding({ rating: 1700 })] },
+    id === 's2' ? { season: current, standings, unranked: [], minGames: 3 } : { season: past, standings: [makeStanding({ rating: 1700 })], unranked: [], minGames: 3 },
   );
 }
 
@@ -99,5 +99,27 @@ describe('AdminSeasonsPage', () => {
     await user.type(input, 'Launch');
     await user.click(within(form).getByRole('button', { name: 'Rename' }));
     expect(rename).toHaveBeenCalledWith('s2', 'Launch');
+  });
+
+  it('lists unranked players last, without a position', async () => {
+    const { rank: _rank, ...finn } = makeStanding({ userId: 'u9', displayName: 'Bodhi', rating: 1300, gamesPlayed: 1 });
+    vi.spyOn(api, 'listSeasons').mockResolvedValue({ seasons: [current, past] });
+    vi.spyOn(api, 'getStandings').mockResolvedValue({ season: current, standings, unranked: [finn], minGames: 3 });
+    renderApp('/admin/seasons', admin);
+
+    const row = await screen.findByTestId('standing-Bodhi');
+    const table = screen.getByRole('table', { name: 'Standings of Season 2' });
+    expect(within(table).getAllByRole('row').at(-1)).toBe(row);
+    expect(row).toHaveClass('seasons__unranked');
+    expect(row.querySelector('td')).toHaveTextContent('—');
+    expect(row.querySelector('td [title]')).toHaveAttribute('title', 'Fewer than 3 games');
+    expect(screen.getByText(/Players with fewer than 3 confirmed games \(no position\) are not shown/)).toBeInTheDocument();
+  });
+
+  it('has no unranked note when everyone qualifies', async () => {
+    mockSeasons();
+    renderApp('/admin/seasons', admin);
+    await screen.findByRole('table', { name: 'Standings of Season 2' });
+    expect(screen.queryByText(/not shown on the public leaderboard/)).not.toBeInTheDocument();
   });
 });

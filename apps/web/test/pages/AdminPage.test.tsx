@@ -156,4 +156,61 @@ describe('AdminPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('This user has not confirmed their email yet');
     expect(screen.getByTestId('user-row-new@example.com')).toBeInTheDocument();
   });
+
+  describe('unconfirmed emails', () => {
+    const unconfirmed = makeUser({ id: 'p2', email: 'cassian@example.com', displayName: 'Cassian', status: 'pending', emailVerified: false });
+
+    it('resends the confirmation link and says so', async () => {
+      vi.spyOn(api, 'listUsers').mockResolvedValue({ users: [unconfirmed] });
+      const resend = vi.spyOn(api, 'adminResendVerification').mockResolvedValue(undefined);
+      renderApp('/admin', admin);
+
+      const row = await screen.findByTestId('user-row-cassian@example.com');
+      await userEvent.setup().click(within(row).getByRole('button', { name: 'Resend email' }));
+      expect(resend).toHaveBeenCalledWith('p2');
+      expect(await screen.findByRole('status')).toHaveTextContent('A new confirmation link was sent to cassian@example.com.');
+    });
+
+    it('marks the email confirmed after asking', async () => {
+      const list = vi
+        .spyOn(api, 'listUsers')
+        .mockResolvedValueOnce({ users: [unconfirmed] })
+        .mockResolvedValue({ users: [{ ...unconfirmed, emailVerified: true }] });
+      const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+      const markConfirmed = vi.spyOn(api, 'adminConfirmEmail').mockResolvedValue({ user: { ...unconfirmed, emailVerified: true } });
+      renderApp('/admin', admin);
+      const user = userEvent.setup();
+
+      const row = await screen.findByTestId('user-row-cassian@example.com');
+      await user.click(within(row).getByRole('button', { name: 'Mark confirmed' }));
+      expect(confirmSpy).toHaveBeenCalledWith('Mark cassian@example.com as confirmed without the link?');
+      expect(markConfirmed).not.toHaveBeenCalled();
+
+      await user.click(within(row).getByRole('button', { name: 'Mark confirmed' }));
+      expect(markConfirmed).toHaveBeenCalledWith('p2');
+      // Reloaded: the row now offers Approve and no longer the email actions.
+      const updated = await screen.findByTestId('user-row-cassian@example.com');
+      await vi.waitFor(() => expect(within(updated).getByRole('button', { name: 'Approve' })).toBeEnabled());
+      expect(within(updated).queryByRole('button', { name: 'Mark confirmed' })).not.toBeInTheDocument();
+      expect(list).toHaveBeenCalledTimes(2);
+    });
+
+    it('only offers the email actions for pending, unconfirmed accounts', async () => {
+      vi.spyOn(api, 'listUsers').mockResolvedValue({ users: [pending, unconfirmed] });
+      renderApp('/admin', admin);
+      const confirmedRow = await screen.findByTestId('user-row-new@example.com');
+      expect(within(confirmedRow).queryByRole('button', { name: 'Resend email' })).not.toBeInTheDocument();
+      expect(within(confirmedRow).queryByRole('button', { name: 'Mark confirmed' })).not.toBeInTheDocument();
+    });
+
+    it('shows errors from the email actions', async () => {
+      vi.spyOn(api, 'listUsers').mockResolvedValue({ users: [unconfirmed] });
+      vi.spyOn(api, 'adminResendVerification').mockRejectedValue(new ApiRequestError(409, 'This email is already confirmed'));
+      renderApp('/admin', admin);
+      const row = await screen.findByTestId('user-row-cassian@example.com');
+      await userEvent.setup().click(within(row).getByRole('button', { name: 'Resend email' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('This email is already confirmed');
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    });
+  });
 });

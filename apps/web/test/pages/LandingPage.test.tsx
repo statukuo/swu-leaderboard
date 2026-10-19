@@ -23,6 +23,8 @@ describe('LandingPage', () => {
   it('shows the public leaderboard to visitors', async () => {
     vi.spyOn(api, 'getPopularLeaders').mockReturnValue(new Promise(() => {}));
     vi.spyOn(api, 'getLeaderboard').mockResolvedValue({
+      unranked: [],
+      minGames: 3,
       season: makeSeason(),
       standings: [makeStanding({ displayName: 'Rey', rating: 1250, wins: 3, gamesPlayed: 3 })],
     });

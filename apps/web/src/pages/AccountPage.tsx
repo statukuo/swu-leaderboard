@@ -102,29 +102,6 @@ function PasswordForm() {
   );
 }
 
-function UnverifiedEmailNotice() {
-  const [feedback, setFeedback] = useState<Feedback>(null);
-
-  async function handleResend() {
-    try {
-      await api.resendMyVerification();
-      setFeedback({ kind: 'success', text: 'Confirmation email sent' });
-    } catch (err) {
-      setFeedback({ kind: 'error', text: errorMessage(err) });
-    }
-  }
-
-  return (
-    <div className="card" aria-label="Email not confirmed" role="region">
-      <p>Your email address is not confirmed yet. Check your inbox for the confirmation link.</p>
-      <FeedbackMessage feedback={feedback} />
-      <button type="button" className="btn" onClick={handleResend}>
-        Resend confirmation email
-      </button>
-    </div>
-  );
-}
-
 function SeasonHistory() {
   const [results, setResults] = useState<SeasonResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -164,7 +141,7 @@ function SeasonHistory() {
                 {r.season.name}
                 {r.season.isActive && <span className="badge">current</span>}
               </td>
-              <td>#{r.rank}</td>
+              <td>{r.rank === null ? <span title="Not enough games to be ranked">—</span> : `#${r.rank}`}</td>
               <td>{r.rating}</td>
               <td>
                 {r.wins} / {r.losses} / {r.draws}
@@ -239,7 +216,6 @@ export function AccountPage() {
       <p>
         Role: <strong>{user!.role}</strong>
       </p>
-      {!user!.emailVerified && <UnverifiedEmailNotice />}
       <div className="card">
         <h2>My seasons</h2>
         <SeasonHistory />

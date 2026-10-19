@@ -432,3 +432,35 @@ h2 {
     animation: none !important;
   }
 }
+
+/** Button that looks like a text link. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: @color-primary;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:hover {
+    color: @color-primary-strong;
+  }
+  &:focus-visible {
+    .focus-ring();
+  }
+}
+
+.resend-verification {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: @space * 1.5;
+}
+
+.login__resend {
+  margin-top: @space * 3;
+  max-width: 420px;
+}

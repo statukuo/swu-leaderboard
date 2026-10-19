@@ -86,6 +86,7 @@ export function AdminPage() {
   const [users, setUsers] = useState<PublicUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -107,6 +108,7 @@ export function AdminPage() {
 
   async function run(action: () => Promise<unknown>) {
     setError(null);
+    setNotice(null);
     try {
       await action();
       setEditingId(null);
@@ -145,6 +147,11 @@ export function AdminPage() {
       {error && (
         <p className="alert alert--error" role="alert">
           {error}
+        </p>
+      )}
+      {notice && (
+        <p className="alert alert--success" role="status">
+          {notice}
         </p>
       )}
 
@@ -207,6 +214,35 @@ export function AdminPage() {
                             >
                               Reject
                             </button>
+                          )}
+                          {u.status === 'pending' && !u.emailVerified && (
+                            <>
+                              <button
+                                type="button"
+                                className="btn btn--small"
+                                title="Send a new confirmation link to this email"
+                                onClick={() =>
+                                  run(async () => {
+                                    await api.adminResendVerification(u.id);
+                                    setNotice(`A new confirmation link was sent to ${u.email}.`);
+                                  })
+                                }
+                              >
+                                Resend email
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn--small"
+                                title="Confirm this email without the link, e.g. when the email never arrives"
+                                onClick={() => {
+                                  if (window.confirm(`Mark ${u.email} as confirmed without the link?`)) {
+                                    void run(() => api.adminConfirmEmail(u.id));
+                                  }
+                                }}
+                              >
+                                Mark confirmed
+                              </button>
+                            </>
                           )}
                           <button type="button" className="btn btn--small" onClick={() => setEditingId(u.id)}>
                             Edit

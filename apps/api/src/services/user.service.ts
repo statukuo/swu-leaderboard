@@ -21,10 +21,6 @@ export function updateProfile(user: User, input: UpdateProfileInput, ctx: AppCon
   return ctx.users.update(user.id, { displayName: input.displayName });
 }
 
-export async function resendOwnVerification(user: User, ctx: AppContext): Promise<void> {
-  if (user.emailVerified) throw new HttpError(400, 'Your email is already confirmed');
-  await startEmailVerification(user, ctx);
-}
 
 export async function changePassword(user: User, input: ChangePasswordInput, { users }: AppContext): Promise<void> {
   if (!(await verifyPassword(input.currentPassword, user.passwordHash))) {
@@ -128,6 +124,27 @@ async function legacyIdentity(user: User, users: UserRepository): Promise<{ emai
  * opponent, left out of live standings and new seasons) and its email and display name get a legacy_ prefix, so
  * they can be used by a new account. Matches and ratings stay exactly as they were.
  */
+/** Admin: sends a new confirmation link to a pending account whose email is not confirmed yet. */
+export async function adminResendVerification(user: User, ctx: AppContext): Promise<void> {
+  assertNotDeactivated(user);
+  if (user.emailVerified) throw new HttpError(409, 'This email is already confirmed');
+  await startEmailVerification(user, ctx);
+}
+
+/**
+ * Admin: marks the email as confirmed without the link, for when the email never arrives but the admin knows the
+ * person. The account can then be approved as usual.
+ */
+export async function adminConfirmEmail(user: User, { users }: AppContext): Promise<User> {
+  assertNotDeactivated(user);
+  if (user.emailVerified) throw new HttpError(409, 'This email is already confirmed');
+  return users.update(user.id, {
+    emailVerified: true,
+    emailVerificationTokenHash: null,
+    emailVerificationExpiresAt: null,
+  });
+}
+
 export async function deactivateUser(user: User, actor: User, { users }: AppContext): Promise<User> {
   if (user.id === actor.id) throw new HttpError(400, 'You cannot deactivate your own account');
   if (user.deactivatedAt) throw new HttpError(409, 'This account is already deactivated');

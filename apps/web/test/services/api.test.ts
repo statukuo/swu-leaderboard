@@ -122,4 +122,15 @@ describe('api', () => {
     await api.getPopularLeaders(3);
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/leaderboard/leaders?limit=10', '/api/leaderboard/leaders?limit=3']);
   });
+
+  it('calls the admin email endpoints', async () => {
+    const fetchMock = mockFetch(200, { user: {} });
+    await api.adminResendVerification('u1');
+    await api.adminConfirmEmail('u1');
+    expect(fetchMock.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
+      ['/api/admin/users/u1/resend-verification', 'POST'],
+      ['/api/admin/users/u1/confirm-email', 'POST'],
+    ]);
+    expect('resendMyVerification' in api).toBe(false);
+  });
 });

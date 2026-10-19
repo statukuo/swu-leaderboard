@@ -75,6 +75,11 @@ Priority: **P1** fix first · **P2** important · **P3** hardening / minor.
 - [ ] **N4 / #10. Admin void/edit racing a season start.** `assertSeasonActive` runs before the transaction;
   `voidMatch` and `updateMatch` can change and recalculate a just-ended season. Fix: re-check that the season is
   active inside the transaction, after `seasons.lock`.
+- [ ] **S13. Resend sends mail to `legacy_` addresses (review 2026-10-19).** `emailVerification.service.ts`
+  `resendEmailVerification` only checks `!emailVerified`, so for a deactivated, never-confirmed account anyone can
+  POST its `legacy_<email>` and the app emails a real third-party mailbox (`legacy_john@gmail.com`). Now easier to
+  find: the login page has an open "Didn't get the confirmation email?" form. Fix: skip `deactivatedAt` users there
+  (the new admin resend already refuses them).
 - [ ] **S5. The public leaderboard exposes user ids.** `GET /api/leaderboard` returns `Standing.userId` to anyone.
   Fix: omit ids publicly; consider whether names and ratings should be public; add caching or a rate limit.
 
@@ -140,3 +145,4 @@ Priority: **P1** fix first · **P2** important · **P3** hardening / minor.
 - [ ] Reporter-chosen leaders can't skew points (F1); familiarity config validation (F6)
 - [ ] Display-name normalisation (N6)
 - [ ] Production refuses weak secrets (S3)
+- [ ] Public resend skips deactivated accounts (S13)

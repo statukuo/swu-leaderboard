@@ -52,23 +52,9 @@ describe('account routes', () => {
     });
   });
 
-  describe('POST /api/account/resend-verification', () => {
-    it('refuses when the email is already confirmed', async () => {
-      const { agent } = await signIn(t);
-      const res = await agent.post('/api/account/resend-verification');
-      expect(res.status).toBe(400);
-      expect(res.body.error).toBe('Your email is already confirmed');
-    });
-
-    it('sends a new link to an unconfirmed email', async () => {
-      // Approved accounts always have a confirmed email; this covers data from before that rule.
-      const { agent } = await signIn(t, { email: 'rey@example.com' });
-      const user = (await t.ctx.users.findByEmail('rey@example.com'))!;
-      await t.ctx.users.update(user.id, { emailVerified: false });
-
-      expect((await agent.post('/api/account/resend-verification')).status).toBe(202);
-      expect(t.ctx.mailer.lastTo('rey@example.com')).toBeDefined();
-    });
+  it('no longer has its own resend endpoint (the public one on the login page covers it)', async () => {
+    const { agent } = await signIn(t);
+    expect((await agent.post('/api/account/resend-verification')).status).toBe(404);
   });
 
   describe('PUT /api/account/password', () => {

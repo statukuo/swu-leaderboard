@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { APP_URL, PASSWORD, createTestApp, createUser, loginAs, signIn, type Agent, type TestApp } from '../support/app.js';
+import { APP_URL, PASSWORD, createTestApp, createUser, loginAs, signIn, tokenFrom, type Agent, type TestApp } from '../support/app.js';
 import type { User } from '../../src/models/user.model.js';
 
 describe('admin user routes', () => {
@@ -144,6 +144,81 @@ describe('admin user routes', () => {
       const taken = await agent.patch(`/api/admin/users/${user.id}`).send({ displayName: 'TAKEN' });
       expect(taken.status).toBe(409);
       expect(taken.body.error).toBe('This display name is already taken');
+    });
+  });
+
+  describe('POST /api/admin/users/:id/resend-verification', () => {
+    it('sends a new confirmation link, replacing the old one', async () => {
+      await request(t.app)
+        .post('/api/auth/register')
+        .send({ email: 'jyn@example.com', displayName: 'Jyn', password: PASSWORD })
+        .expect(201);
+      const oldToken = tokenFrom(t.ctx.mailer.lastTo('jyn@example.com'));
+      const jyn = (await t.ctx.users.findByEmail('jyn@example.com'))!;
+
+      expect((await agent.post(`/api/admin/users/${jyn.id}/resend-verification`)).status).toBe(202);
+      const newToken = tokenFrom(t.ctx.mailer.lastTo('jyn@example.com'));
+      expect(newToken).not.toBe(oldToken);
+      expect((await request(t.app).post('/api/auth/verify-email').send({ token: oldToken })).status).toBe(400);
+      expect((await request(t.app).post('/api/auth/verify-email').send({ token: newToken })).status).toBe(200);
+    });
+
+    it('refuses confirmed and deactivated accounts', async () => {
+      const verified = await createUser(t.ctx, { status: 'pending' });
+      const res = await agent.post(`/api/admin/users/${verified.id}/resend-verification`);
+      expect(res.status).toBe(409);
+      expect(res.body.error).toBe('This email is already confirmed');
+
+      const gone = await createUser(t.ctx, { status: 'pending', emailVerified: false });
+      await agent.post(`/api/admin/users/${gone.id}/deactivate`).expect(200);
+      expect((await agent.post(`/api/admin/users/${gone.id}/resend-verification`)).body.error).toBe(
+        'Deactivated accounts cannot be changed',
+      );
+      expect(t.ctx.mailer.sent.filter((e) => e.subject.startsWith('Confirm'))).toHaveLength(0);
+    });
+
+    it('answers 404 for unknown users and is only for admins', async () => {
+      expect((await agent.post('/api/admin/users/nope/resend-verification')).status).toBe(404);
+      const user = await createUser(t.ctx, { status: 'pending', emailVerified: false });
+      const { agent: player } = await signIn(t);
+      expect((await player.post(`/api/admin/users/${user.id}/resend-verification`)).status).toBe(403);
+    });
+  });
+
+  describe('POST /api/admin/users/:id/confirm-email', () => {
+    it('confirms the email without the link, so the account can be approved', async () => {
+      await request(t.app)
+        .post('/api/auth/register')
+        .send({ email: 'jyn@example.com', displayName: 'Jyn', password: PASSWORD })
+        .expect(201);
+      const token = tokenFrom(t.ctx.mailer.lastTo('jyn@example.com'));
+      const jyn = (await t.ctx.users.findByEmail('jyn@example.com'))!;
+
+      const res = await agent.post(`/api/admin/users/${jyn.id}/confirm-email`);
+      expect(res.status).toBe(200);
+      expect(res.body.user).toMatchObject({ emailVerified: true, status: 'pending' });
+      // The emailed link is no longer needed or valid.
+      expect((await request(t.app).post('/api/auth/verify-email').send({ token })).status).toBe(400);
+
+      await agent.post(`/api/admin/users/${jyn.id}/approve`).expect(200);
+      await loginAs(t.app, 'jyn@example.com');
+    });
+
+    it('refuses confirmed and deactivated accounts', async () => {
+      const verified = await createUser(t.ctx);
+      expect((await agent.post(`/api/admin/users/${verified.id}/confirm-email`)).status).toBe(409);
+
+      const gone = await createUser(t.ctx, { status: 'pending', emailVerified: false });
+      await agent.post(`/api/admin/users/${gone.id}/deactivate`).expect(200);
+      expect((await agent.post(`/api/admin/users/${gone.id}/confirm-email`)).status).toBe(409);
+      expect((await t.ctx.users.findById(gone.id))!.emailVerified).toBe(false);
+    });
+
+    it('answers 404 for unknown users and is only for admins', async () => {
+      expect((await agent.post('/api/admin/users/nope/confirm-email')).status).toBe(404);
+      const user = await createUser(t.ctx, { status: 'pending', emailVerified: false });
+      const { agent: player } = await signIn(t);
+      expect((await player.post(`/api/admin/users/${user.id}/confirm-email`)).status).toBe(403);
     });
   });
 

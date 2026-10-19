@@ -23,9 +23,9 @@ describe('Layout', () => {
     expect(await screen.findByRole('heading', { name: 'Climb the leaderboard' })).toBeInTheDocument();
   });
 
-  it('links logged-in players to the leaderboard and the report page', async () => {
+  it('links logged-in players to the leaderboard and the report game page', async () => {
     renderApp('/', makeUser());
-    expect(await screen.findByRole('link', { name: 'Report' })).toHaveAttribute('href', '/matches');
+    expect(await screen.findByRole('link', { name: 'Report game' })).toHaveAttribute('href', '/matches');
     expect(screen.getByRole('link', { name: 'Leaderboard' })).toHaveAttribute('href', '/');
   });
 
@@ -123,8 +123,8 @@ describe('Layout', () => {
       const user = userEvent.setup();
 
       await user.click(await screen.findByRole('button', { name: 'Menu' }));
-      await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Report' }));
-      expect(await screen.findByRole('heading', { name: 'Report' })).toBeInTheDocument();
+      await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Report game' }));
+      expect(await screen.findByRole('heading', { name: 'Report game' })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
     });
 

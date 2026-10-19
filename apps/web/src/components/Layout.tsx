@@ -109,7 +109,7 @@ export function Layout() {
                 <NavLink to="/" end>
                   Leaderboard
                 </NavLink>
-                <NavLink to="/matches">Report</NavLink>
+                <NavLink to="/matches">Report game</NavLink>
                 {collapsed && (
                   <NavLink to="/notifications" className="layout__menu-notifications">
                     Notifications

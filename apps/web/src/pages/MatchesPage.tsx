@@ -141,7 +141,7 @@ export function MatchesPage() {
 
   return (
     <section>
-      <h1>Report</h1>
+      <h1>Report game</h1>
       <div className="card">
         <h2>Report a match</h2>
         <ReportMatchForm onReported={() => void load()} />

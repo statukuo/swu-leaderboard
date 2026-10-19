@@ -29,6 +29,12 @@ async function fillForm(user: ReturnType<typeof userEvent.setup>, result: string
 }
 
 describe('MatchesPage', () => {
+  it('is titled Report game', async () => {
+    mockApi();
+    renderApp('/matches', me);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Report game' })).toBeInTheDocument();
+  });
+
   it('needs login', async () => {
     renderApp('/matches', null);
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();

@@ -1,0 +1,84 @@
+// Dark, cinematic theme: deep space background, gold highlights, the six aspect colours as accents.
+
+@color-bg: #04060c;
+@color-bg-glow: #0b1a3a;
+@color-surface: #0c1222;
+@color-surface-2: #121a30;
+@color-surface-3: #19233f;
+@color-border: #222d4a;
+@color-border-strong: #33416a;
+@color-text: #eef1f8;
+@color-muted: #8e9abb;
+@color-primary: #f2b134;
+@color-primary-strong: #ffcf5c;
+@color-primary-text: #140e02;
+@color-accent: #4c8dff;
+@color-danger: #ff5468;
+@color-success: #3ddc97;
+@color-warning: #ffb547;
+
+// Aspects
+@aspect-vigilance: #3f8cff;
+@aspect-command: #2fb15a;
+@aspect-aggression: #ec3b40;
+@aspect-cunning: #f4c430;
+@aspect-villainy: #1b1b22;
+@aspect-heroism: #f4f4f6;
+
+@radius: 4px;
+@space: 8px;
+@max-width: 1080px;
+@font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+@font-display: 'Barlow Condensed', 'Arial Narrow', 'Barlow', system-ui, sans-serif;
+// Kept for older imports.
+@font-stack: @font-body;
+
+.focus-ring() {
+  outline: 2px solid @color-primary;
+  outline-offset: 2px;
+}
+
+/** Condensed, uppercase, spaced: titles, labels, buttons. */
+.display-text(@weight: 700, @spacing: 0.06em) {
+  font-family: @font-display;
+  font-weight: @weight;
+  text-transform: uppercase;
+  letter-spacing: @spacing;
+}
+
+/** Panel with a thin glowing gold line along its top edge. */
+.glow-panel() {
+  position: relative;
+  background: linear-gradient(180deg, @color-surface-2 0%, @color-surface 100%);
+  border: 1px solid @color-border;
+  border-radius: @radius;
+  box-shadow:
+    0 20px 40px -24px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, @color-primary 30%, @color-primary-strong 50%, @color-primary 70%, transparent);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+}
+
+/** Corners cut at 45°, like a starship panel. */
+.cut-corners(@size: 10px) {
+  clip-path: polygon(
+    @size 0,
+    calc(100% - @size) 0,
+    100% @size,
+    100% calc(100% - @size),
+    calc(100% - @size) 100%,
+    @size 100%,
+    0 calc(100% - @size),
+    0 @size
+  );
+}

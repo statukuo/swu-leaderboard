@@ -1,0 +1,434 @@
+@import './variables.less';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: @color-text;
+  font-family: @font-body;
+  font-size: 16px;
+  line-height: 1.55;
+  background-color: @color-bg;
+  // Faint starfield over a deep blue glow.
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 120px 80px, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 200px 160px, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 280px 40px, rgba(255, 255, 255, 0.3), transparent),
+    radial-gradient(1px 1px at 330px 220px, rgba(160, 190, 255, 0.45), transparent),
+    radial-gradient(ellipse 80% 50% at 50% -10%, fade(@color-bg-glow, 90%), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(76, 141, 255, 0.08), transparent 70%);
+  background-size:
+    360px 260px,
+    360px 260px,
+    360px 260px,
+    360px 260px,
+    360px 260px,
+    100% 100%,
+    100% 100%;
+  background-attachment: fixed;
+}
+
+a {
+  color: @color-primary;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: @color-primary-strong;
+  }
+}
+
+h1,
+h2,
+h3 {
+  .display-text();
+  line-height: 1.1;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  margin: 0 0 (@space * 3);
+}
+
+h2 {
+  font-size: 1.35rem;
+  margin: 0 0 (@space * 2);
+}
+
+::selection {
+  background: fade(@color-primary, 40%);
+}
+
+// --- Buttons ---
+
+.btn {
+  .display-text(600, 0.08em);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: @space;
+  padding: (@space * 1.25) (@space * 2.5);
+  border: 1px solid @color-border-strong;
+  border-radius: 2px;
+  background: fade(@color-surface-3, 80%);
+  color: @color-text;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.05s;
+
+  &:hover {
+    border-color: @color-primary;
+    color: @color-text;
+  }
+  &:active {
+    transform: translateY(1px);
+  }
+  &:focus-visible {
+    .focus-ring();
+  }
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    .cut-corners(8px);
+    background: linear-gradient(180deg, @color-primary-strong, @color-primary);
+    border-color: transparent;
+    color: @color-primary-text;
+
+    &:hover {
+      background: linear-gradient(180deg, #ffe08a, @color-primary-strong);
+      color: @color-primary-text;
+      box-shadow: 0 0 24px fade(@color-primary, 45%);
+    }
+  }
+  &--danger {
+    border-color: fade(@color-danger, 60%);
+    color: @color-danger;
+
+    &:hover {
+      border-color: @color-danger;
+      background: fade(@color-danger, 12%);
+      color: @color-danger;
+    }
+  }
+  &--small {
+    padding: (@space / 2) (@space * 1.25);
+    font-size: 0.8rem;
+  }
+}
+
+// --- Forms ---
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: @space * 2;
+  max-width: 420px;
+
+  label {
+    .display-text(600, 0.08em);
+    display: flex;
+    flex-direction: column;
+    gap: @space / 2;
+    font-size: 0.8rem;
+    color: @color-muted;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: (@space * 1.25) @space * 1.5;
+    border: 1px solid @color-border-strong;
+    border-radius: 2px;
+    background: fade(@color-bg, 70%);
+    color: @color-text;
+    font-family: @font-body;
+    font-size: 1rem;
+    letter-spacing: normal;
+    text-transform: none;
+    transition: border-color 0.15s;
+
+    &:hover {
+      border-color: lighten(@color-border-strong, 10%);
+    }
+    &:focus-visible {
+      .focus-ring();
+      border-color: @color-primary;
+    }
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+}
+
+// --- Feedback ---
+
+.alert {
+  padding: @space (@space * 1.5);
+  border-radius: 2px;
+  border: 1px solid;
+  border-left-width: 3px;
+
+  &--error {
+    border-color: fade(@color-danger, 50%);
+    border-left-color: @color-danger;
+    background: fade(@color-danger, 8%);
+    color: lighten(@color-danger, 8%);
+  }
+  &--success {
+    border-color: fade(@color-success, 45%);
+    border-left-color: @color-success;
+    background: fade(@color-success, 8%);
+    color: @color-success;
+  }
+}
+
+// --- Panels ---
+
+.card {
+  .glow-panel();
+  padding: @space * 3;
+  margin-bottom: @space * 3;
+}
+
+// --- Tables ---
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: (@space * 1.25) @space;
+    border-bottom: 1px solid fade(@color-border, 70%);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    .display-text(600, 0.1em);
+    color: @color-muted;
+    font-size: 0.75rem;
+    border-bottom-color: @color-border-strong;
+  }
+
+  tbody tr {
+    transition: background 0.12s;
+
+    &:hover {
+      background: fade(@color-surface-3, 55%);
+    }
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// --- Small labels ---
+
+.badge {
+  .display-text(600, 0.08em);
+  display: inline-block;
+  margin-left: @space;
+  padding: 1px @space;
+  border-radius: 2px;
+  border: 1px solid fade(@color-primary, 60%);
+  background: fade(@color-primary, 10%);
+  color: @color-primary;
+  font-size: 0.7rem;
+  vertical-align: middle;
+}
+
+.aspect {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  vertical-align: middle;
+
+  &--vigilance {
+    background: @aspect-vigilance;
+  }
+  &--command {
+    background: @aspect-command;
+  }
+  &--aggression {
+    background: @aspect-aggression;
+  }
+  &--cunning {
+    background: @aspect-cunning;
+  }
+  &--villainy {
+    background: @aspect-villainy;
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+  &--heroism {
+    background: @aspect-heroism;
+  }
+}
+
+.aspects {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: @space;
+}
+
+// --- Section navigation (admin tabs) ---
+
+.subnav {
+  display: flex;
+  gap: @space * 3;
+  margin-bottom: @space * 3;
+  border-bottom: 1px solid @color-border;
+  overflow-x: auto;
+
+  a {
+    .display-text(600, 0.1em);
+    padding: @space 0;
+    color: @color-muted;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+
+    &:hover {
+      color: @color-text;
+    }
+    &.active {
+      color: @color-text;
+      border-bottom-color: @color-primary;
+    }
+  }
+}
+
+// --- Matches ---
+
+.result {
+  .display-text(700, 0.06em);
+
+  &--win {
+    color: @color-success;
+  }
+  &--loss {
+    color: @color-danger;
+  }
+  &--draw {
+    color: @color-muted;
+  }
+}
+
+.muted {
+  color: @color-muted;
+  font-size: 0.875rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: @space;
+}
+
+.match-status {
+  .display-text(600, 0.06em);
+  display: inline-flex;
+  align-items: center;
+  gap: @space / 2;
+  font-size: 0.72rem;
+  color: @color-muted;
+
+  &--pending {
+    color: @color-warning;
+  }
+  &--disputed {
+    color: @color-danger;
+  }
+  &--auto {
+    color: @color-muted;
+  }
+}
+
+.match-row--rejected,
+.match-row--voided,
+.match-row--expired {
+  opacity: 0.55;
+}
+
+.match-summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: (@space / 2) (@space * 2);
+  margin: 0 0 (@space * 2);
+
+  dt {
+    .display-text(600, 0.08em);
+    color: @color-muted;
+    font-size: 0.8rem;
+  }
+  dd {
+    margin: 0;
+  }
+}
+
+.notification {
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: @space;
+    font-size: 1.15rem;
+    margin-top: 0;
+  }
+
+  &__warning {
+    color: @color-danger;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 6px fade(@color-danger, 60%));
+  }
+}
+
+.my-leaders__leader {
+  display: flex;
+  align-items: center;
+  gap: @space * 1.5;
+
+  img {
+    width: 64px;
+    height: auto;
+    border-radius: 3px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
+}
+
+// Respect reduced motion preferences.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "swu-leaderboard",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "postinstall": "npm run build --workspace=@swu/shared",
+    "dev": "npm run dev --workspace=@swu/api & npm run dev --workspace=@swu/web",
+    "build": "npm run build --workspace=@swu/shared && npm run build --workspace=@swu/web && npm run build --workspace=@swu/api",
+    "start": "npm run start --workspace=@swu/api",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json --noEmit && tsc -p scripts/tsconfig.json --noEmit",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "npm run build --workspace=@swu/shared && npm run build --workspace=@swu/web && playwright test",
+    "e2e:server": "tsx e2e/support/server.ts",
+    "cards:fetch": "tsx scripts/fetch-cards.ts",
+    "db:seed": "tsx --env-file-if-exists=.env scripts/seed-dev.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "sharp": "^0.35.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

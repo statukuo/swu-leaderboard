@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env
+test-results/
+playwright-report/
+*.tsbuildinfo
+# Local SQLite databases
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

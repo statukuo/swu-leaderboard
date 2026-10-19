@@ -1,0 +1,91 @@
+@import '../styles/variables.less';
+
+.popular-leaders {
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  &__leader {
+    display: flex;
+    align-items: center;
+    gap: @space * 1.5;
+
+    img {
+      width: 84px;
+      height: auto;
+      border-radius: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+    }
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
+
+    strong {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  &__rank {
+    .display-text(700, 0);
+    width: 3rem;
+    color: @color-muted;
+    font-size: 1.2rem;
+  }
+
+  &__bar {
+    height: 3px;
+    margin-top: @space * 0.75;
+    border-radius: 2px;
+    background: linear-gradient(90deg, @color-primary, @color-primary-strong);
+    box-shadow: 0 0 8px fade(@color-primary, 50%);
+  }
+}
+
+.popular-leaders__name-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: @color-text;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: fade(@color-primary, 50%);
+  text-underline-offset: 4px;
+  cursor: pointer;
+
+  &:focus-visible {
+    .focus-ring();
+  }
+}
+
+.popular-leaders__row--clickable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active td {
+    background: fade(@color-primary, 10%);
+  }
+}
+
+.popular-leaders__hint {
+  margin: @space 0 0;
+}
+
+// Phones: only the position and the leader; the rest is in the leader popup.
+@media (max-width: 560px) {
+  .popular-leaders__optional {
+    display: none;
+  }
+  .popular-leaders__leader img {
+    width: 72px;
+  }
+  .popular-leaders__name {
+    min-width: 0;
+  }
+}

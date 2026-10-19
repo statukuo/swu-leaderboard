@@ -1,0 +1,54 @@
+@import '../styles/variables.less';
+
+.player-dialog {
+  &__body {
+    padding: @space * 2.5;
+  }
+
+  // Usernames keep their real capitalisation.
+  &__name {
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  &__rating {
+    display: flex;
+    align-items: baseline;
+    gap: @space;
+    margin: (@space * 2) 0;
+  }
+
+  &__rating-value {
+    .display-text(800, 0.02em);
+    font-size: 3rem;
+    line-height: 1;
+    color: @color-primary-strong;
+    text-shadow: 0 0 24px fade(@color-primary, 40%);
+  }
+
+  &__rating-label {
+    .display-text(600, 0.15em);
+    color: @color-muted;
+    font-size: 0.8rem;
+  }
+
+  &__badges {
+    list-style: none;
+    margin: (@space * 2) 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: @space;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: @space;
+    }
+
+    .badge {
+      margin-left: 0;
+      flex-shrink: 0;
+    }
+  }
+}

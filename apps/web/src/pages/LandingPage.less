@@ -1,0 +1,113 @@
+@import '../styles/variables.less';
+
+.landing {
+  &__hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: @space * 4;
+    margin: (@space * -1) 0 (@space * 5);
+    padding: (@space * 5) 0;
+
+    // Glow behind the cards.
+    &::before {
+      content: '';
+      position: absolute;
+      right: 5%;
+      top: 50%;
+      width: 520px;
+      height: 320px;
+      transform: translateY(-50%);
+      background: radial-gradient(ellipse at center, fade(@color-accent, 28%), transparent 65%);
+      filter: blur(10px);
+      pointer-events: none;
+    }
+  }
+
+  &__copy {
+    position: relative;
+
+    h1 {
+      font-size: clamp(2.6rem, 6vw, 4.5rem);
+      line-height: 0.95;
+      margin: 0 0 (@space * 2);
+
+      span {
+        display: block;
+        color: @color-primary;
+        text-shadow: 0 0 32px fade(@color-primary, 40%);
+      }
+    }
+  }
+
+  &__kicker {
+    .display-text(600, 0.25em);
+    margin: 0 0 (@space * 1.5);
+    color: @color-accent;
+    font-size: 0.8rem;
+  }
+
+  &__tagline {
+    max-width: 460px;
+    margin: 0 0 (@space * 3);
+    color: @color-muted;
+    font-size: 1.1rem;
+  }
+
+  &__actions {
+    display: flex;
+    gap: @space * 2;
+    flex-wrap: wrap;
+  }
+
+  &__cards {
+    position: relative;
+    height: 300px;
+    // Keep the fanned cards inside the page on narrow screens.
+    overflow: visible;
+  }
+
+  &__card {
+    --i: 0;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 230px;
+    border-radius: 8px;
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.75),
+      0 0 0 1px rgba(255, 255, 255, 0.06);
+    transform: translate(-50%, -50%) translateX(calc(var(--i) * 70px)) translateY(calc(var(--i) * var(--i) * 6px))
+      rotate(calc(var(--i) * 7deg));
+    transition: transform 0.25s ease;
+
+    &:hover {
+      z-index: 1;
+      transform: translate(-50%, -50%) translateX(calc(var(--i) * 70px)) translateY(-16px) rotate(calc(var(--i) * 7deg))
+        scale(1.05);
+    }
+  }
+}
+
+@media (max-width: 820px) {
+  .landing__hero {
+    grid-template-columns: 1fr;
+    padding-top: @space * 2;
+
+    &::before {
+      right: 50%;
+      transform: translate(50%, -10%);
+    }
+  }
+  .landing__cards {
+    height: 200px;
+    overflow: hidden;
+    margin: 0 (@space * -2);
+  }
+  .landing__card {
+    width: 140px;
+    transform: translate(-50%, -50%) translateX(calc(var(--i) * 34px)) translateY(calc(var(--i) * var(--i) * 4px))
+      rotate(calc(var(--i) * 7deg));
+  }
+}

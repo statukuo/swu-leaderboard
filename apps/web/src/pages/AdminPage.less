@@ -1,0 +1,86 @@
+@import '../styles/variables.less';
+
+.admin {
+  &__filters {
+    display: flex;
+    gap: @space;
+    margin-bottom: @space * 2;
+    flex-wrap: wrap;
+  }
+
+  &__filter--active {
+    border-color: @color-primary;
+    background: fade(@color-primary, 14%);
+    color: @color-primary;
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: @space;
+      border-bottom: 1px solid @color-border;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      .display-text(600, 0.1em);
+      color: @color-muted;
+      font-size: 0.75rem;
+      border-bottom-color: @color-border-strong;
+    }
+
+    tbody tr:hover {
+      background: fade(@color-surface-3, 55%);
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: @space / 2;
+    flex-wrap: wrap;
+  }
+
+  &__edit {
+    .form {
+      max-width: none;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+  }
+}
+
+.status-badge {
+  .display-text(600, 0.08em);
+  display: inline-block;
+  padding: 1px @space;
+  border-radius: 2px;
+  font-size: 0.7rem;
+  border: 1px solid currentColor;
+  background: fade(@color-surface-3, 60%);
+
+  &--pending {
+    color: @color-warning;
+  }
+  &--approved {
+    color: @color-success;
+  }
+  &--rejected {
+    color: @color-danger;
+  }
+  &--deactivated {
+    color: @color-muted;
+  }
+  &--unverified {
+    color: @color-muted;
+    margin-left: @space / 2;
+  }
+}

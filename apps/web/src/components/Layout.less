@@ -1,0 +1,304 @@
+@import '../styles/variables.less';
+
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  &__header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid fade(@color-border, 80%);
+
+    // The blurred background sits on a layer behind the bar: a backdrop-filter on the header itself would trap
+    // the fixed slide-in menu inside the header.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: fade(@color-bg, 78%);
+      backdrop-filter: blur(10px);
+    }
+
+    // Thin glowing line under the bar.
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, fade(@color-primary, 70%), transparent);
+    }
+  }
+
+  &__bar {
+    max-width: @max-width;
+    margin: 0 auto;
+    padding: (@space * 1.5) (@space * 2);
+    display: flex;
+    align-items: center;
+    gap: @space * 2;
+    flex-wrap: wrap;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: baseline;
+    gap: @space;
+    margin-right: auto;
+    text-decoration: none;
+  }
+
+  &__brand-mark {
+    .display-text(800, 0.04em);
+    font-size: 1.6rem;
+    line-height: 1;
+    color: @color-primary;
+    text-shadow: 0 0 18px fade(@color-primary, 45%);
+  }
+
+  &__brand-text {
+    .display-text(600, 0.3em);
+    font-size: 0.8rem;
+    color: @color-text;
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: @space * 2.5;
+    flex-wrap: wrap;
+    order: 1;
+
+    > a:not(.btn) {
+      .display-text(600, 0.1em);
+      position: relative;
+      color: @color-muted;
+      font-size: 0.9rem;
+      text-decoration: none;
+      padding: (@space / 2) 0;
+
+      &:hover {
+        color: @color-text;
+      }
+
+      &.active {
+        color: @color-text;
+
+        &::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: -2px;
+          height: 2px;
+          background: @color-primary;
+          box-shadow: 0 0 10px @color-primary;
+        }
+      }
+    }
+  }
+
+  &__user {
+    .display-text(600, 0.06em);
+    padding: 2px (@space * 1.25);
+    border: 1px solid @color-border-strong;
+    border-radius: 2px;
+    color: @color-primary;
+    font-size: 0.85rem;
+  }
+
+  &__bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    order: 2;
+    color: @color-muted;
+
+    &:hover,
+    &.active {
+      color: @color-text;
+    }
+  }
+
+  &__menu-toggle,
+  &__menu-close {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid @color-border-strong;
+    border-radius: 2px;
+    background: fade(@color-surface-3, 70%);
+    color: @color-text;
+    cursor: pointer;
+
+    &:hover {
+      border-color: @color-primary;
+    }
+    &:focus-visible {
+      .focus-ring();
+    }
+  }
+
+  &__menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: @space * 2;
+  }
+
+  &__menu-title {
+    .display-text(700, 0.2em);
+    color: @color-primary;
+  }
+
+  &__menu-notifications {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__menu-count {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: @color-danger;
+    box-shadow: 0 0 10px fade(@color-danger, 70%);
+    color: #fff;
+    font-family: @font-body;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 22px;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(2, 4, 10, 0.7);
+    backdrop-filter: blur(2px);
+  }
+
+  &__count {
+    position: absolute;
+    top: -6px;
+    right: -12px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: @color-danger;
+    box-shadow: 0 0 10px fade(@color-danger, 70%);
+    color: #fff;
+    font-family: @font-body;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 18px;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  &__main {
+    flex: 1;
+    width: 100%;
+    max-width: @max-width;
+    margin: 0 auto;
+    padding: (@space * 4) (@space * 2) (@space * 6);
+  }
+
+  &__footer {
+    border-top: 1px solid @color-border;
+    background: fade(@color-bg, 80%);
+
+    p {
+      max-width: @max-width;
+      margin: 0 auto;
+      padding: (@space * 2.5) (@space * 2);
+      color: @color-muted;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+  }
+}
+
+// Narrow screens: the bar keeps the brand, the bell and a menu button; the navigation slides in from the right.
+@media (max-width: 720px) {
+  .layout__bar {
+    flex-wrap: nowrap;
+    gap: @space * 1.5;
+  }
+
+  .layout__bell {
+    order: 0;
+    padding: @space;
+  }
+
+  .layout__menu-toggle,
+  .layout__menu-close {
+    display: inline-flex;
+  }
+
+  .layout__nav {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(300px, 85vw);
+    padding: (@space * 2) (@space * 2.5);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    overflow-y: auto;
+    background: linear-gradient(180deg, @color-surface-2, @color-bg);
+    border-left: 1px solid @color-border-strong;
+    box-shadow: -20px 0 50px rgba(0, 0, 0, 0.7);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.25s ease,
+      visibility 0s linear 0.25s;
+
+    &--open {
+      transform: translateX(0);
+      visibility: visible;
+      transition:
+        transform 0.25s ease,
+        visibility 0s;
+    }
+
+    > a:not(.btn) {
+      padding: (@space * 1.5) 0;
+      font-size: 1.05rem;
+      border-bottom: 1px solid fade(@color-border, 70%);
+
+      &.active::after {
+        top: 0;
+        bottom: 0;
+        left: -(@space * 2.5);
+        right: auto;
+        width: 3px;
+        height: auto;
+      }
+    }
+
+    > .btn {
+      margin-top: @space * 2;
+    }
+  }
+
+  .layout__user {
+    align-self: flex-start;
+    margin-top: @space * 2;
+  }
+}

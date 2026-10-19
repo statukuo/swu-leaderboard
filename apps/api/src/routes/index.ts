@@ -1,0 +1,33 @@
+import { Router } from 'express';
+import { requireAdmin, requireAuth } from '../middleware/auth.middleware.js';
+import { HttpError } from '../utils/httpError.js';
+import { isDatabaseUp } from '../db/database.js';
+import { authRoutes } from './auth.routes.js';
+import { accountRoutes } from './account.routes.js';
+import { adminRoutes } from './admin.routes.js';
+import { leaderboardRoutes, seasonRoutes } from './season.routes.js';
+import { matchRoutes, notificationRoutes, playerRoutes } from './match.routes.js';
+import type { AppContext } from '../types/context.js';
+
+/** Everything under /api. */
+export function apiRoutes(ctx: AppContext): Router {
+  const router = Router();
+  const auth = requireAuth(ctx.config.jwtSecret, ctx.users);
+
+  router.get('/health', async (_req, res) => {
+    const dbUp = await isDatabaseUp(ctx.db);
+    res.status(dbUp ? 200 : 503).json({ status: dbUp ? 'ok' : 'db-down' });
+  });
+  router.use('/auth', authRoutes(ctx));
+  router.use('/leaderboard', leaderboardRoutes(ctx));
+  router.use('/account', auth, accountRoutes(ctx));
+  router.use('/seasons', auth, seasonRoutes(ctx));
+  router.use('/matches', auth, matchRoutes(ctx));
+  router.use('/players', auth, playerRoutes(ctx));
+  router.use('/notifications', auth, notificationRoutes(ctx));
+  router.use('/admin', auth, requireAdmin, adminRoutes(ctx));
+  router.use(() => {
+    throw new HttpError(404, 'Not found');
+  });
+  return router;
+}

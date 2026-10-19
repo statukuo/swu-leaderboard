@@ -1,0 +1,141 @@
+import {
+  DEFAULT_STARTING_RATING,
+  type SeasonResult,
+  type SeasonStandings,
+  type LeaderRecord,
+  type SeasonLeaderUsage,
+  type StartSeasonInput,
+  type Standing,
+} from '@swu/shared';
+import { isActive, toPublicSeason, type Season } from '../models/season.model.js';
+import { gamesPlayed, type RatedPlayer } from '../models/playerRating.model.js';
+import { confirmOverdueMatches, ratingSettings } from './recalculation.service.js';
+import { HttpError } from '../utils/httpError.js';
+import { leaderUsage, seasonVariety, varietyOf, type PlayerVariety } from './variety.service.js';
+import { inTransaction, type AppContext } from '../types/context.js';
+
+/** Players with the same rating share a rank (1, 2, 2, 4). */
+export function rankPlayers(players: RatedPlayer[], variety: Map<string, PlayerVariety> = new Map()): Standing[] {
+  const sorted = [...players].sort((a, b) => b.rating - a.rating);
+  return sorted.map((player) => {
+    const { leadersPlayed, badges } = varietyOf(variety, player.userId);
+    return {
+      rank: sorted.findIndex((p) => p.rating === player.rating) + 1,
+      userId: player.userId,
+      displayName: player.displayName,
+      rating: player.rating,
+      wins: player.wins,
+      losses: player.losses,
+      draws: player.draws,
+      gamesPlayed: gamesPlayed(player),
+      leadersPlayed,
+      badges,
+    };
+  });
+}
+
+/** Creates "Season 1" on a fresh database, so there is always a season to rate players in. */
+export async function ensureActiveSeason(ctx: AppContext): Promise<Season> {
+  const active = await ctx.seasons.findActive();
+  if (active) return active;
+  return startNewSeason({}, ctx);
+}
+
+/**
+ * Ends the active season (if any) and starts a new one where every approved player begins at the starting rating.
+ * In the old season, overdue pending matches are confirmed first (as the timeout would have done); the rest of
+ * its pending and disputed matches expire.
+ */
+export async function startNewSeason(input: StartSeasonInput, ctx: AppContext): Promise<Season> {
+  return inTransaction(ctx, async (repos) => {
+    const { seasons, ratings, matches } = repos;
+    const now = new Date();
+    const active = await seasons.findActive();
+    if (active) {
+      await confirmOverdueMatches(active.id, repos, {
+        autoConfirmHours: ctx.config.matchAutoConfirmHours,
+        settings: ratingSettings(ctx.config),
+        now,
+      });
+      await matches.expireOpen(active.id);
+      await seasons.end(active.id, now);
+    }
+
+    const season = await seasons.create({
+      name: input.name ?? `Season ${(await seasons.count()) + 1}`,
+      startingRating: input.startingRating ?? DEFAULT_STARTING_RATING,
+      startedAt: now,
+    });
+    await ratings.addApprovedPlayers(season.id, season.startingRating);
+    return season;
+  });
+}
+
+/** Called when a player is approved, so they can be rated in the current season straight away. */
+export async function addToActiveSeason(userId: string, ctx: AppContext): Promise<void> {
+  const active = await ctx.seasons.findActive();
+  if (active) await ctx.ratings.addPlayer(active.id, userId, active.startingRating);
+}
+
+export function listSeasons(ctx: AppContext): Promise<Season[]> {
+  return ctx.seasons.list();
+}
+
+/** `id` can be a season id or "current". */
+export async function findSeasonOr404(id: string, ctx: AppContext): Promise<Season> {
+  const season = id === 'current' ? await ctx.seasons.findActive() : await ctx.seasons.findById(id);
+  if (!season) throw new HttpError(404, 'Season not found');
+  return season;
+}
+
+async function rankedPlayers(season: Season, ctx: AppContext): Promise<Standing[]> {
+  // Players rejected after the season started drop out of the live standings; ended seasons stay as they were.
+  return rankPlayers(
+    await ctx.ratings.listForSeason(season.id, { onlyApproved: isActive(season) }),
+    await seasonVariety(season.id, ctx),
+  );
+}
+
+export async function getStandings(seasonId: string, ctx: AppContext): Promise<SeasonStandings> {
+  const season = await findSeasonOr404(seasonId, ctx);
+  return { season: toPublicSeason(season), standings: await rankedPlayers(season, ctx) };
+}
+
+/** The player's results in every season they took part in, newest first. */
+export async function getPlayerResults(userId: string, ctx: AppContext): Promise<SeasonResult[]> {
+  const entries = new Map((await ctx.ratings.listForUser(userId)).map((r) => [r.seasonId, r]));
+  const results: SeasonResult[] = [];
+  for (const season of await ctx.seasons.list()) {
+    const entry = entries.get(season.id);
+    if (!entry) continue;
+    const rank = (await rankedPlayers(season, ctx)).find((s) => s.userId === userId)?.rank ?? 0;
+    results.push({
+      season: toPublicSeason(season),
+      rank,
+      rating: entry.rating,
+      wins: entry.wins,
+      losses: entry.losses,
+      draws: entry.draws,
+      gamesPlayed: gamesPlayed(entry),
+    });
+  }
+  return results;
+}
+
+export async function renameSeason(id: string, name: string, ctx: AppContext): Promise<Season> {
+  await findSeasonOr404(id, ctx);
+  return ctx.seasons.rename(id, name);
+}
+
+/** The player's record with each leader they used in a season ("current" or an id), most played first. */
+export async function getPlayerLeaders(userId: string, seasonId: string, ctx: AppContext): Promise<LeaderRecord[]> {
+  const season = await findSeasonOr404(seasonId, ctx);
+  return varietyOf(await seasonVariety(season.id, ctx), userId).records;
+}
+
+/** The most played leaders of a season ("current" or an id), from its confirmed matches. */
+export async function getLeaderUsage(seasonId: string, limit: number, ctx: AppContext): Promise<SeasonLeaderUsage> {
+  const season = await findSeasonOr404(seasonId, ctx);
+  const matches = await ctx.matches.listConfirmedInReportOrder(season.id);
+  return { season: toPublicSeason(season), leaders: leaderUsage(matches, limit) };
+}

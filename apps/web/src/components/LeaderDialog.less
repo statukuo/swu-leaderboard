@@ -1,0 +1,39 @@
+@import '../styles/variables.less';
+
+.leader-dialog {
+  &__body {
+    padding: @space * 2.5;
+  }
+
+  &__rank {
+    .display-text(700, 0);
+    color: @color-primary;
+    font-size: 1.4rem;
+  }
+
+  &__subtitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: (@space / 2) 0;
+    margin: (@space / 2) 0 (@space * 2);
+    color: @color-text;
+
+    .aspects {
+      margin-right: @space;
+    }
+  }
+
+  &__set {
+    flex-basis: 100%;
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 (@space * 2);
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+  }
+}

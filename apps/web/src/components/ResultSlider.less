@@ -1,0 +1,97 @@
+@import '../styles/variables.less';
+
+.result-slider {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    .display-text(700, 0.12em);
+    margin-bottom: @space;
+    padding: 0;
+    color: @color-primary;
+    font-size: 0.85rem;
+  }
+
+  &__track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 480px;
+    padding: 4px;
+    border: 1px solid @color-border-strong;
+    border-radius: 2px;
+    background: fade(@color-bg, 70%);
+  }
+
+  &__thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 2px;
+    transition:
+      transform 0.22s cubic-bezier(0.3, 0.8, 0.3, 1),
+      background 0.22s,
+      box-shadow 0.22s;
+  }
+
+  [data-value='win'] &__thumb {
+    background: linear-gradient(180deg, lighten(@color-success, 8%), darken(@color-success, 8%));
+    box-shadow: 0 0 18px fade(@color-success, 45%);
+  }
+  [data-value='draw'] &__thumb {
+    background: linear-gradient(180deg, @color-primary-strong, @color-primary);
+    box-shadow: 0 0 18px fade(@color-primary, 45%);
+  }
+  [data-value='loss'] &__thumb {
+    background: linear-gradient(180deg, lighten(@color-danger, 6%), darken(@color-danger, 8%));
+    box-shadow: 0 0 18px fade(@color-danger, 45%);
+  }
+
+  &__option {
+    position: relative;
+    z-index: 1;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    cursor: pointer;
+
+    // The radio stays focusable and readable; only the dot is hidden.
+    input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    span {
+      .display-text(700, 0.12em);
+      color: @color-muted;
+      font-size: 1rem;
+      transition: color 0.15s;
+    }
+
+    &:hover span {
+      color: @color-text;
+    }
+
+    input:checked + span {
+      color: @color-primary-text;
+    }
+
+    input:focus-visible + span {
+      outline: 2px solid @color-text;
+      outline-offset: 4px;
+    }
+  }
+
+  // White text reads better on the green and red thumbs.
+  [data-value='win'] &__option input:checked + span,
+  [data-value='loss'] &__option input:checked + span {
+    color: #fff;
+  }
+}

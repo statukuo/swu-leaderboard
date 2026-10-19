@@ -1,0 +1,1 @@
+CREATE DATABASE swu_test;

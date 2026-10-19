@@ -1,0 +1,138 @@
+@import '../styles/variables.less';
+
+.leaderboard {
+  &__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: @space * 2;
+    flex-wrap: wrap;
+    margin-bottom: @space * 2;
+
+    h2 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+  }
+
+  &__rank {
+    width: 3.5rem;
+  }
+
+  &__medal {
+    .display-text(700, 0);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 6px;
+    border: 1px solid @color-border;
+    border-radius: 2px;
+    color: @color-muted;
+    font-size: 1rem;
+    transform: skewX(-8deg);
+
+    &--1 {
+      border-color: @color-primary;
+      background: linear-gradient(180deg, fade(@color-primary, 35%), fade(@color-primary, 10%));
+      color: @color-primary-strong;
+      box-shadow: 0 0 16px fade(@color-primary, 40%);
+    }
+    &--2 {
+      border-color: #c9d3e6;
+      background: fade(#c9d3e6, 14%);
+      color: #e4ebf7;
+    }
+    &--3 {
+      border-color: #d08a52;
+      background: fade(#d08a52, 16%);
+      color: #f0b07c;
+    }
+  }
+
+  &__player {
+    font-weight: 600;
+  }
+
+  &__rating {
+    .display-text(700, 0.02em);
+    font-size: 1.3rem;
+    color: @color-text;
+  }
+
+  &__top &__rating {
+    color: @color-primary-strong;
+  }
+
+  &__me td {
+    background: fade(@color-primary, 8%);
+  }
+
+  &__me td:first-child {
+    box-shadow: inset 3px 0 0 @color-primary;
+  }
+
+  &__record {
+    white-space: nowrap;
+  }
+
+  &__badge {
+    cursor: help;
+  }
+
+  &__note {
+    margin: (@space * 2) 0 0;
+  }
+
+  &__wins {
+    color: @color-success;
+  }
+  &__losses {
+    color: @color-danger;
+  }
+}
+
+.leaderboard__name-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: @color-text;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: fade(@color-primary, 50%);
+  text-underline-offset: 4px;
+  cursor: pointer;
+
+  &:focus-visible {
+    .focus-ring();
+  }
+}
+
+.leaderboard__row--clickable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active td {
+    background: fade(@color-primary, 10%);
+  }
+}
+
+.leaderboard__hint {
+  margin: @space 0 0;
+}
+
+// Phones: only rank, name and rating; the rest is in the player popup.
+@media (max-width: 560px) {
+  .leaderboard__optional {
+    display: none;
+  }
+  .leaderboard__rating {
+    font-size: 1.2rem;
+  }
+  .leaderboard__note {
+    display: none;
+  }
+}

@@ -6,6 +6,7 @@ import type {
   MatchResult,
   Notification,
   Player,
+  PlayerCardUsage,
   ReportMatchInput,
 } from '@swu/shared';
 import { isActivePlayer, type User } from '../models/user.model.js';
@@ -120,6 +121,12 @@ export async function listPlayers(ctx: AppContext): Promise<Player[]> {
   return players
     .map((u) => ({ id: u.id, displayName: u.displayName }))
     .sort((a, b) => a.displayName.localeCompare(b.displayName));
+}
+
+/** Leaders and bases a player has used, most played first, to put them at the top of the report form's pickers. */
+export async function playerCardUsage(userId: string, ctx: AppContext): Promise<PlayerCardUsage> {
+  if (!(await ctx.users.findById(userId))) throw new HttpError(404, 'Player not found');
+  return ctx.matches.cardUsage(userId);
 }
 
 /**

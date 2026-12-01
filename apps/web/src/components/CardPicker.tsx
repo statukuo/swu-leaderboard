@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { BASES, LEADERS, cardSearchText, type Base, type CardLocale, type Leader } from '@swu/shared';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { BASES, LEADERS, cardSearchText, type Base, type CardLocale, type CardUsage, type Leader } from '@swu/shared';
 import { useCardLocale } from '../hooks/useCardLocale';
 import './CardPicker.less';
 
@@ -8,6 +8,8 @@ interface Props {
   label: string;
   value: string;
   onChange: (id: string) => void;
+  /** Cards this side has played before, most played first. They go to the top of the list. */
+  usage?: readonly CardUsage[];
 }
 
 type Card = Leader | Base;
@@ -37,7 +39,7 @@ function CardImage({ card }: { card: Card }) {
  * card image. Uses a native modal <dialog>, which keeps focus inside, closes on Escape and returns focus to the
  * button that opened it.
  */
-export function CardPicker({ kind, label, value, onChange }: Props) {
+export function CardPicker({ kind, label, value, onChange, usage }: Props) {
   const locale = useCardLocale();
   const cards: readonly Card[] = kind === 'leader' ? LEADERS : BASES;
   const [open, setOpen] = useState(false);
@@ -48,7 +50,16 @@ export function CardPicker({ kind, label, value, onChange }: Props) {
   const labelId = useId();
 
   const selected = cards.find((c) => c.id === value);
-  const index = useMemo(() => cards.map((card) => ({ card, text: cardSearchText(card) })), [cards]);
+  const games = useMemo(() => new Map((usage ?? []).map((u, rank) => [u.id, { games: u.games, rank }])), [usage]);
+  const rankOf = useCallback((card: Card) => games.get(card.id)?.rank ?? Number.MAX_SAFE_INTEGER, [games]);
+  // Played cards first, in usage order; the rest keep the catalog order (Array.sort is stable).
+  const index = useMemo(
+    () =>
+      cards
+        .map((card) => ({ card, text: cardSearchText(card) }))
+        .sort((a, b) => rankOf(a.card) - rankOf(b.card)),
+    [cards, rankOf],
+  );
   const matches = useMemo(() => {
     const words = normalize(query).split(/\s+/).filter(Boolean);
     return index.filter(({ text }) => words.every((w) => text.includes(w))).map(({ card }) => card);
@@ -155,6 +166,7 @@ export function CardPicker({ kind, label, value, onChange }: Props) {
           <div className="card-picker__grid">
             {matches.map((card) => {
               const { name, detail } = cardName(card, locale);
+              const played = games.get(card.id)?.games;
               return (
                 <button
                   key={card.id}
@@ -167,6 +179,11 @@ export function CardPicker({ kind, label, value, onChange }: Props) {
                   <CardImage card={card} />
                   <span className="card-picker__option-name">{name}</span>
                   <span className="muted">{detail}</span>
+                  {played !== undefined && (
+                    <span className="card-picker__played">
+                      Played {played} {played === 1 ? 'time' : 'times'}
+                    </span>
+                  )}
                 </button>
               );
             })}

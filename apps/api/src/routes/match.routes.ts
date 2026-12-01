@@ -15,8 +15,10 @@ export function matchRoutes(ctx: AppContext): Router {
 
 /** Mount behind requireAuth. */
 export function playerRoutes(ctx: AppContext): Router {
+  const c = matchController(ctx);
   const router = Router();
-  router.get('/', matchController(ctx).players);
+  router.get('/', c.players);
+  router.get('/:id/cards', c.cardUsage);
   return router;
 }
 

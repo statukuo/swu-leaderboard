@@ -22,6 +22,31 @@ describe('CardPicker', () => {
     vi.unstubAllGlobals();
   });
 
+  it('lists played cards first, most played first, with how often they were played', async () => {
+    const usage = [
+      { id: 'darth-vader-dark-lord-of-the-sith', games: 4, lastPlayedAt: '2026-01-02T00:00:00.000Z' },
+      { id: 'luke-skywalker-faithful-friend', games: 1, lastPlayedAt: '2026-01-01T00:00:00.000Z' },
+    ];
+    render(<CardPicker kind="leader" label="Your leader" value="" onChange={() => {}} usage={usage} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Your leader' }));
+    const dialog = screen.getByRole('dialog', { name: 'Your leader' });
+
+    const options = within(dialog).getAllByRole('button', { pressed: false });
+    expect(options).toHaveLength(LEADERS.length);
+    expect(options[0]).toHaveAccessibleName('Darth Vader, Dark Lord of the Sith');
+    expect(options[0]).toHaveTextContent('Played 4 times');
+    expect(options[1]).toHaveAccessibleName('Luke Skywalker, Faithful Friend');
+    expect(options[1]).toHaveTextContent('Played 1 time');
+    expect(options[2]).not.toHaveTextContent(/Played/);
+
+    // Still first among search results.
+    await user.type(within(dialog).getByRole('searchbox'), 'skywalker');
+    expect(within(dialog).getAllByRole('button', { pressed: false })[0]).toHaveAccessibleName(
+      'Luke Skywalker, Faithful Friend',
+    );
+  });
+
   it('shows a placeholder until a card is chosen', () => {
     render(<Harness kind="leader" />);
     expect(screen.getByRole('button', { name: 'Your leader' })).toHaveAccessibleDescription('Choose a leader…');

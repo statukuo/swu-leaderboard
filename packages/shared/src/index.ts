@@ -145,6 +145,19 @@ export interface Player {
   displayName: string;
 }
 
+/** How often a player has used one leader or base, across all seasons. */
+export interface CardUsage {
+  id: string;
+  games: number;
+  lastPlayedAt: string;
+}
+
+/** A player's leaders and bases, most played first (ties: most recently played first). */
+export interface PlayerCardUsage {
+  leaders: CardUsage[];
+  bases: CardUsage[];
+}
+
 /** Result from the reporting player's point of view. */
 export const MATCH_RESULTS = ['win', 'loss', 'draw'] as const;
 export type MatchResult = (typeof MATCH_RESULTS)[number];

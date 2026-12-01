@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import request from 'supertest';
 import type { MatchResult } from '@swu/shared';
 import { rateGame } from '../../src/utils/elo.js';
 import { autoConfirmOverdueMatches } from '../../src/services/match.service.js';
@@ -48,6 +49,48 @@ describe('match routes', () => {
       await createUser(t.ctx, { status: 'pending', displayName: 'Pending' });
       const res = await rey.agent.get('/api/players');
       expect(res.body.players.map((p: { displayName: string }) => p.displayName)).toEqual(['Admin', 'Kylo', 'Rey']);
+    });
+  });
+
+  describe('GET /api/players/:id/cards', () => {
+    it('lists the leaders and bases a player used on either side, most played first', async () => {
+      await report(rey, kylo);
+      await report(rey, kylo);
+      // Kylo reports with Rey's deck on his side: Rey's Vader / Command Center count for Rey as the opponent.
+      const res = await kylo.agent.post('/api/matches').send({
+        leaderId: 'luke-skywalker-faithful-friend',
+        baseId: 'echo-base',
+        opponentId: rey.user.id,
+        opponentLeaderId: 'darth-vader-dark-lord-of-the-sith',
+        opponentBaseId: 'command-center',
+        result: 'win',
+      });
+      expect(res.status, res.text).toBe(201);
+
+      const usage = (await kylo.agent.get(`/api/players/${rey.user.id}/cards`).expect(200)).body;
+      expect(usage.leaders.map((u: { id: string; games: number }) => [u.id, u.games])).toEqual([
+        [DECKS.leaderId, 2],
+        [DECKS.opponentLeaderId, 1],
+      ]);
+      expect(usage.bases.map((u: { id: string; games: number }) => [u.id, u.games])).toEqual([
+        [DECKS.baseId, 2],
+        [DECKS.opponentBaseId, 1],
+      ]);
+      expect(typeof usage.leaders[0].lastPlayedAt).toBe('string');
+    });
+
+    it('ignores voided matches', async () => {
+      const id = await report(rey, kylo);
+      await kylo.agent.post(`/api/matches/${id}/confirm`).expect(200);
+      await admin.agent.post(`/api/admin/matches/${id}/void`).expect(204);
+      const usage = (await rey.agent.get(`/api/players/${rey.user.id}/cards`).expect(200)).body;
+      expect(usage).toEqual({ leaders: [], bases: [] });
+    });
+
+    it('404s for an unknown player and needs login', async () => {
+      await rey.agent.get('/api/players/nobody/cards').expect(404);
+      const anonymous = await request(t.app).get(`/api/players/${rey.user.id}/cards`);
+      expect(anonymous.status).toBe(401);
     });
   });
 

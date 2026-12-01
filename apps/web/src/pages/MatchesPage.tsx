@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import type { Match, MatchResult, Player } from '@swu/shared';
+import type { Match, MatchResult, Player, PlayerCardUsage } from '@swu/shared';
 import { api, errorMessage } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { CardPicker } from '../components/CardPicker';
@@ -20,13 +20,37 @@ function ReportMatchForm({ onReported }: { onReported: (match: Match) => void })
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Cards each side played before go to the top of the pickers. Nice to have, so failures are ignored.
+  const [myCards, setMyCards] = useState<PlayerCardUsage | null>(null);
+  const [opponentCards, setOpponentCards] = useState<PlayerCardUsage | null>(null);
+
+  const loadMyCards = useCallback(() => {
+    api
+      .playerCards(user!.id)
+      .then(setMyCards)
+      .catch(() => undefined);
+  }, [user]);
 
   useEffect(() => {
     api
       .listPlayers()
       .then((res) => setPlayers(res.players.filter((p) => p.id !== user!.id)))
       .catch((err: unknown) => setError(errorMessage(err)));
-  }, [user]);
+    loadMyCards();
+  }, [user, loadMyCards]);
+
+  useEffect(() => {
+    setOpponentCards(null);
+    if (!opponentId) return;
+    let current = true;
+    api
+      .playerCards(opponentId)
+      .then((usage) => current && setOpponentCards(usage))
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, [opponentId]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -55,6 +79,7 @@ function ReportMatchForm({ onReported }: { onReported: (match: Match) => void })
       setOpponentLeaderId('');
       setOpponentBaseId('');
       setResult('draw');
+      loadMyCards();
       onReported(match);
     } catch (err) {
       setError(errorMessage(err));
@@ -68,8 +93,14 @@ function ReportMatchForm({ onReported }: { onReported: (match: Match) => void })
       <div className="report__sides">
         <fieldset>
           <legend>Your deck</legend>
-          <CardPicker kind="leader" label="Your leader" value={leaderId} onChange={setLeaderId} />
-          <CardPicker kind="base" label="Your base" value={baseId} onChange={setBaseId} />
+          <CardPicker
+            kind="leader"
+            label="Your leader"
+            value={leaderId}
+            onChange={setLeaderId}
+            usage={myCards?.leaders}
+          />
+          <CardPicker kind="base" label="Your base" value={baseId} onChange={setBaseId} usage={myCards?.bases} />
         </fieldset>
         <fieldset>
           <legend>Opponent</legend>
@@ -96,8 +127,15 @@ function ReportMatchForm({ onReported }: { onReported: (match: Match) => void })
             label="Opponent's leader"
             value={opponentLeaderId}
             onChange={setOpponentLeaderId}
+            usage={opponentCards?.leaders}
           />
-          <CardPicker kind="base" label="Opponent's base" value={opponentBaseId} onChange={setOpponentBaseId} />
+          <CardPicker
+            kind="base"
+            label="Opponent's base"
+            value={opponentBaseId}
+            onChange={setOpponentBaseId}
+            usage={opponentCards?.bases}
+          />
         </fieldset>
       </div>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { api, ApiRequestError } from '../../src/services/api';
 import { makeMatch, makeUser, pickCard, renderApp } from '../support/utils';
@@ -13,6 +13,7 @@ function mockApi() {
       { id: 'u1', displayName: 'Rey' },
     ],
   });
+  vi.spyOn(api, 'playerCards').mockResolvedValue({ leaders: [], bases: [] });
   return vi.spyOn(api, 'listMatches').mockResolvedValue({ matches: [] });
 }
 
@@ -38,6 +39,38 @@ describe('MatchesPage', () => {
   it('needs login', async () => {
     renderApp('/matches', null);
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument();
+  });
+
+  it('puts the leaders and bases each side played before at the top of the pickers', async () => {
+    mockApi();
+    const used = (id: string) => ({ id, games: 3, lastPlayedAt: '2026-01-01T00:00:00.000Z' });
+    const playerCards = vi.spyOn(api, 'playerCards').mockImplementation(async (id) =>
+      id === 'u1'
+        ? { leaders: [used('luke-skywalker-faithful-friend')], bases: [used('echo-base')] }
+        : { leaders: [used('darth-vader-dark-lord-of-the-sith')], bases: [used('command-center')] },
+    );
+    renderApp('/matches', me);
+    const user = userEvent.setup();
+    const firstOption = async (label: string) => {
+      await user.click(await screen.findByRole('button', { name: label }));
+      const dialog = screen.getByRole('dialog', { name: label });
+      const first = within(dialog).getAllByRole('button', { pressed: false })[0]!;
+      const name = first.getAttribute('aria-label');
+      const played = first.textContent?.includes('Played 3 times');
+      await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+      return { name, played };
+    };
+
+    await waitFor(() => expect(playerCards).toHaveBeenCalledWith('u1'));
+    expect(await firstOption('Your leader')).toEqual({ name: 'Luke Skywalker, Faithful Friend', played: true });
+
+    await user.selectOptions(await screen.findByLabelText('Opponent'), 'Kylo');
+    await waitFor(() => expect(playerCards).toHaveBeenCalledWith('u2'));
+    expect(await firstOption("Opponent's leader")).toEqual({
+      name: 'Darth Vader, Dark Lord of the Sith',
+      played: true,
+    });
+    expect((await firstOption("Opponent's base")).name).toMatch(/^Command Center,/);
   });
 
   it('does not offer yourself as an opponent', async () => {

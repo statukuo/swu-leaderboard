@@ -10,6 +10,7 @@ import type {
   LoginInput,
   Match,
   Player,
+  PlayerCardUsage,
   ReportMatchInput,
   PublicUser,
   RegisterInput,
@@ -80,6 +81,8 @@ export const api = {
   deactivateUser: (id: string) => request<UserResponse>('POST', `/admin/users/${id}/deactivate`),
 
   listPlayers: () => request<{ players: Player[] }>('GET', '/players'),
+  /** Leaders and bases a player has used, most played first. */
+  playerCards: (id: string) => request<PlayerCardUsage>('GET', `/players/${encodeURIComponent(id)}/cards`),
   /** Matches of a season ("current" by default), optionally only the logged-in player's. */
   listMatches: (options: { season?: string; mine?: boolean } = {}) => {
     const params = new URLSearchParams({ season: options.season ?? 'current' });

@@ -6,6 +6,7 @@ import {
   getNotifications,
   listMatches,
   listPlayers,
+  playerCardUsage,
   reportMatch,
   resolveDispute,
   updateMatch,
@@ -29,6 +30,10 @@ export function matchController(ctx: AppContext) {
 
   const players: RequestHandler = async (_req, res) => {
     res.json({ players: await listPlayers(ctx) });
+  };
+
+  const cardUsage: RequestHandler<IdParams> = async (req, res) => {
+    res.json(await playerCardUsage(req.params.id, ctx));
   };
 
   const list: RequestHandler = async (req, res) => {
@@ -73,5 +78,5 @@ export function matchController(ctx: AppContext) {
     res.status(204).end();
   };
 
-  return { players, list, report, confirm, dispute, notifications, resolve, update, voidOne };
+  return { players, cardUsage, list, report, confirm, dispute, notifications, resolve, update, voidOne };
 }

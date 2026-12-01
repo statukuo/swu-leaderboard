@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { Selectable } from 'kysely';
-import type { MatchConfirmedBy, MatchOutcome, MatchStatus } from '@swu/shared';
+import type { CardUsage, MatchConfirmedBy, MatchOutcome, MatchStatus, PlayerCardUsage } from '@swu/shared';
 import type { Db, MatchesTable } from '../db/schema.js';
 import type { Match, MatchWithNames } from '../models/match.model.js';
 
@@ -280,6 +280,37 @@ export class MatchRepository {
       )
       .executeTakeFirstOrThrow();
     return Number(count);
+  }
+
+  /**
+   * Leaders and bases `userId` has played, across all seasons, most played first (ties: most recent first).
+   * Counts every match that was not thrown out (rejected or voided).
+   */
+  async cardUsage(userId: string): Promise<PlayerCardUsage> {
+    const side = (player: 'player1' | 'player2') =>
+      this.db
+        .selectFrom('matches')
+        .select([`${player}_leader as leader`, `${player}_base as base`, 'played_at'])
+        .where(`${player}_id`, '=', userId)
+        .where('status', 'not in', ['rejected', 'voided']);
+    const rows = await side('player1').unionAll(side('player2')).execute();
+
+    const tally = (key: 'leader' | 'base'): CardUsage[] => {
+      const byId = new Map<string, CardUsage>();
+      for (const row of rows) {
+        const playedAt = new Date(row.played_at).toISOString();
+        const usage = byId.get(row[key]);
+        if (!usage) byId.set(row[key], { id: row[key], games: 1, lastPlayedAt: playedAt });
+        else {
+          usage.games += 1;
+          if (playedAt > usage.lastPlayedAt) usage.lastPlayedAt = playedAt;
+        }
+      }
+      return [...byId.values()].sort(
+        (a, b) => b.games - a.games || b.lastPlayedAt.localeCompare(a.lastPlayedAt) || a.id.localeCompare(b.id),
+      );
+    };
+    return { leaders: tally('leader'), bases: tally('base') };
   }
 
   /** Confirmed games between two players in a season reported since `since` (for rematch dampening). */

@@ -9,6 +9,7 @@ export function AdminNav() {
       <NavLink to="/admin/seasons">Seasons</NavLink>
       <NavLink to="/admin/matches">Matches</NavLink>
       <NavLink to="/admin/alerts">Alerts</NavLink>
+      <NavLink to="/admin/cards">Cards</NavLink>
     </nav>
   );
 }

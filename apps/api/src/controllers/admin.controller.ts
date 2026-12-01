@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { RequestHandler } from 'express';
 import { toPublicUser } from '../models/user.model.js';
 import {
@@ -10,6 +11,7 @@ import {
   listUsers,
   rejectUser,
 } from '../services/user.service.js';
+import { syncCardCatalog, getCardCatalogStatus } from '../services/cards.service.js';
 import { adminUpdateUserSchema, userListQuerySchema } from '../validators/admin.validator.js';
 import type { AppContext } from '../types/context.js';
 
@@ -55,5 +57,21 @@ export function adminController(ctx: AppContext) {
     res.json({ user: toPublicUser(await adminConfirmEmail(user, ctx)) });
   };
 
-  return { list, approve, reject, update, deactivate, resendVerification, confirmEmail };
+  const cardsJsonPath = path.join(ctx.config.cardsDataDir, 'cards.json');
+  const imageDir = path.join(ctx.config.cardsDataDir, 'cards');
+
+  const getCardsStatus: RequestHandler = async (_req, res) => {
+    const status = await getCardCatalogStatus(cardsJsonPath);
+    res.json(status);
+  };
+
+  const syncCards: RequestHandler = async (_req, res) => {
+    const result = await syncCardCatalog(cardsJsonPath, imageDir);
+    if (result.imagesFailed.length > 0) {
+      console.warn(`Card sync: ${result.imagesFailed.length} image(s) failed:`, result.imagesFailed);
+    }
+    res.json(result);
+  };
+
+  return { list, approve, reject, update, deactivate, resendVerification, confirmEmail, getCardsStatus, syncCards };
 }

@@ -1,9 +1,9 @@
 /**
  * Leader and base catalog. The data comes from the official card database via `npm run cards:fetch`
- * (scripts/fetch-cards.ts), which regenerates ./cards.data.ts and the images in apps/web/public/cards.
+ * (scripts/fetch-cards.ts), which writes apps/web/public/cards.json and the images in apps/web/public/cards.
+ * Both the API (server.ts) and the web (main.tsx) load that JSON at startup and call initCards().
  * Matches store card ids, so ids must stay stable between syncs.
  */
-import { BASE_DATA, LEADER_DATA } from './cards.data.js';
 
 export const CARD_LOCALES = ['en', 'es'] as const;
 export type CardLocale = (typeof CARD_LOCALES)[number];
@@ -43,20 +43,56 @@ export interface BaseData extends CardData {
 export type Leader = LeaderData;
 export type Base = BaseData;
 
-export const LEADERS: readonly Leader[] = LEADER_DATA;
-export const BASES: readonly Base[] = BASE_DATA;
+/** Shape of cards.json written by scripts/fetch-cards.ts or the admin sync endpoint. */
+export interface CardCatalog {
+  leaders: LeaderData[];
+  bases: BaseData[];
+  /** ISO date string of the last catalog sync. */
+  updatedAt?: string;
+}
 
-export type LeaderId = (typeof LEADER_DATA)[number]['id'];
-export type BaseId = (typeof BASE_DATA)[number]['id'];
-
-export const LEADER_IDS = LEADER_DATA.map((l) => l.id) as [LeaderId, ...LeaderId[]];
-export const BASE_IDS = BASE_DATA.map((b) => b.id) as [BaseId, ...BaseId[]];
+export type LeaderId = string;
+export type BaseId = string;
 
 /** Aspects in the order the game lists them. */
 export const ASPECTS = ['Vigilance', 'Command', 'Aggression', 'Cunning', 'Villainy', 'Heroism'] as const;
 
-const leadersById = new Map<string, Leader>(LEADERS.map((l) => [l.id, l]));
-const basesById = new Map<string, Base>(BASES.map((b) => [b.id, b]));
+// Live bindings — reassigned by initCards(); importers see the new value automatically (ESM live binding).
+/* eslint-disable prefer-const */
+export let LEADERS: readonly Leader[] = [];
+export let BASES: readonly Base[] = [];
+export let LEADER_IDS: string[] = [];
+export let BASE_IDS: string[] = [];
+/* eslint-enable prefer-const */
+
+const leadersById = new Map<string, Leader>();
+const basesById = new Map<string, Base>();
+let duplicateBaseNames = new Set<string>();
+
+/**
+ * Load the card catalog from a parsed cards.json. Must be called at startup before serving any
+ * requests (API) or mounting React (web). Safe to call again on a hot reload.
+ */
+export function initCards(catalog: CardCatalog): void {
+  LEADERS = catalog.leaders;
+  BASES = catalog.bases;
+  LEADER_IDS = catalog.leaders.map((l) => l.id);
+  BASE_IDS = catalog.bases.map((b) => b.id);
+  leadersById.clear();
+  basesById.clear();
+  for (const l of catalog.leaders) leadersById.set(l.id, l);
+  for (const b of catalog.bases) basesById.set(b.id, b);
+  const baseNames = catalog.bases.map((b) => b.name.en);
+  duplicateBaseNames = new Set(baseNames.filter((name, i) => baseNames.indexOf(name) !== i));
+}
+
+export function isValidLeaderId(id: string): boolean {
+  return leadersById.has(id);
+}
+
+export function isValidBaseId(id: string): boolean {
+  return basesById.has(id);
+}
 
 export function findLeader(id: string): Leader | undefined {
   return leadersById.get(id);
@@ -79,10 +115,6 @@ export function baseLabel(id: string, locale: CardLocale = 'en'): string {
   if (!base) return id;
   return duplicateBaseNames.has(base.name.en) ? `${base.name[locale]} (${base.set.code})` : base.name[locale];
 }
-
-const duplicateBaseNames = new Set(
-  BASES.map((b) => b.name.en).filter((name, index, names) => names.indexOf(name) !== index),
-);
 
 /** Lower-case text to match a search against, in both languages. */
 export function cardSearchText(card: Leader | Base): string {

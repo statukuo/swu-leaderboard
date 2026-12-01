@@ -10,6 +10,12 @@ export interface Config {
   jwtSecret: string;
   isProduction: boolean;
   webDistDir: string;
+  /**
+   * Directory that holds cards.json and cards/ images, served at /cards and /api/cards/catalog.
+   * Override with CARDS_DATA_DIR. Defaults to apps/api/data/ so it lives in the API layer,
+   * independent of the web build. Mount a persistent volume here to survive redeployments.
+   */
+  cardsDataDir: string;
   loginRateLimit: { windowMinutes: number; maxPerAccount: number; maxPerIp: number };
   /** Sign-ups allowed per IP address in the window. */
   registerRateLimit: { windowMinutes: number; max: number };
@@ -60,6 +66,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     jwtSecret,
     isProduction,
     webDistDir: env.WEB_DIST_DIR ?? path.resolve(here, '../../../web/dist'),
+    cardsDataDir: env.CARDS_DATA_DIR ?? path.resolve(here, '../../data'),
     loginRateLimit: {
       windowMinutes: Number(env.LOGIN_RATE_WINDOW_MINUTES ?? 15),
       maxPerAccount: Number(env.LOGIN_MAX_FAILED_PER_ACCOUNT ?? 5),

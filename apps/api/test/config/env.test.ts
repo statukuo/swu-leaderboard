@@ -34,6 +34,7 @@ describe('loadConfig', () => {
     expect(config.resend).toBeUndefined();
     expect(config.admin).toBeUndefined();
     expect(config.webDistDir).toMatch(/web[\\/]dist$/);
+    expect(config.cardsDataDir).toMatch(/api[\\/]data$/);
   });
 
   it('reads numbers and settings from the environment', () => {
@@ -60,6 +61,7 @@ describe('loadConfig', () => {
       ALERT_SAME_OPPONENT_COUNT: '8',
       ALERT_SAME_OPPONENT_HOURS: '12',
       WEB_DIST_DIR: '/srv/web',
+      CARDS_DATA_DIR: '/srv/cards',
     });
     expect(config.port).toBe(8080);
     expect(config.loginRateLimit).toEqual({ windowMinutes: 5, maxPerAccount: 2, maxPerIp: 9 });
@@ -75,6 +77,7 @@ describe('loadConfig', () => {
       repeatedOpponent: { count: 8, hours: 12 },
     });
     expect(config.webDistDir).toBe('/srv/web');
+    expect(config.cardsDataDir).toBe('/srv/cards');
   });
 
   it('never uses a negative minimum number of games', () => {

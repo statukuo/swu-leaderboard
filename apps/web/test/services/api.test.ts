@@ -55,6 +55,16 @@ describe('api', () => {
     expect(init).toMatchObject({ method: 'PATCH', body: JSON.stringify({ outcome: 'draw' }) });
   });
 
+  it('calls the admin card catalog endpoints', async () => {
+    const fetchMock = mockFetch(200, { leaderCount: 1 });
+    await expect(api.getCardCatalogStatus()).resolves.toEqual({ leaderCount: 1 });
+    await api.syncCardCatalog();
+    expect(fetchMock.mock.calls.map(([url, init]) => [url, init?.method, init?.body])).toEqual([
+      ['/api/admin/cards/status', 'GET', undefined],
+      ['/api/admin/cards/sync', 'POST', undefined],
+    ]);
+  });
+
   it('builds the matches query', async () => {
     const fetchMock = mockFetch(200, { matches: [] });
     await api.listMatches();

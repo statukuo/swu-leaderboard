@@ -97,6 +97,14 @@ export const api = {
   updateMatch: (id: string, input: AdminUpdateMatchInput) =>
     request<{ match: Match }>('PATCH', `/admin/matches/${id}`, input),
 
+  getCardCatalogStatus: () =>
+    request<{ exists: boolean; leaderCount: number; baseCount: number; updatedAt: string }>('GET', '/admin/cards/status'),
+  syncCardCatalog: () =>
+    request<{ leaderCount: number; baseCount: number; updatedAt: string; imagesFailed: string[] }>(
+      'POST',
+      '/admin/cards/sync',
+    ),
+
   /** Public: the current season's standings. 404 when no season is running. */
   getLeaderboard: () => request<SeasonStandings>('GET', '/leaderboard'),
   /** Public: the current season's most played leaders. 404 when no season is running. */

@@ -1,3 +1,5 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
 import { Router } from 'express';
 import { requireAdmin, requireAuth } from '../middleware/auth.middleware.js';
 import { HttpError } from '../utils/httpError.js';
@@ -18,6 +20,19 @@ export function apiRoutes(ctx: AppContext): Router {
     const dbUp = await isDatabaseUp(ctx.db);
     res.status(dbUp ? 200 : 503).json({ status: dbUp ? 'ok' : 'db-down' });
   });
+
+  // Public: card catalog JSON. Web app fetches this on boot to initialise the card picker.
+  router.get('/cards/catalog', async (_req, res) => {
+    const catalogPath = path.join(ctx.config.cardsDataDir, 'cards.json');
+    try {
+      const text = await fs.readFile(catalogPath, 'utf-8');
+      res.type('json').send(text);
+    } catch {
+      // Return empty catalog so the web app can still boot; admin can sync to populate.
+      res.json({ leaders: [], bases: [], updatedAt: null });
+    }
+  });
+
   router.use('/auth', authRoutes(ctx));
   router.use('/leaderboard', leaderboardRoutes(ctx));
   router.use('/account', auth, accountRoutes(ctx));

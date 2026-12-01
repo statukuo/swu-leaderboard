@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { initCards } from '@swu/shared';
 import {
   adminUpdateMatchSchema,
   listMatchesQuerySchema,
@@ -6,6 +7,7 @@ import {
   resolveDisputeSchema,
 } from '../../src/validators/match.validator.js';
 import { firstError } from '../support/validation.js';
+import { restoreTestCatalog, testCatalog } from '../support/cards.js';
 
 const report = {
   leaderId: 'luke-skywalker-faithful-friend',
@@ -28,6 +30,33 @@ describe('match validators', () => {
     expect(firstError(reportMatchSchema.safeParse({ ...report, opponentBaseId: 'naboo' }))).toBe(
       'Choose a base from the list',
     );
+  });
+
+  describe('after the catalog changes', () => {
+    afterEach(() => restoreTestCatalog());
+
+    it('checks cards against the current catalog, not the one loaded at startup', () => {
+      const luke = testCatalog.leaders.find((l) => l.id === report.leaderId)!;
+      initCards({ ...testCatalog, leaders: [...testCatalog.leaders, { ...luke, id: 'new-leader' }] });
+      expect(reportMatchSchema.safeParse({ ...report, leaderId: 'new-leader' }).success).toBe(true);
+
+      initCards({ ...testCatalog, leaders: testCatalog.leaders.filter((l) => l.id !== report.leaderId) });
+      expect(firstError(reportMatchSchema.safeParse(report))).toBe('Choose a leader from the list');
+    });
+
+    it('rejects every card when the catalog is empty', () => {
+      initCards({ leaders: [], bases: [] });
+      const result = reportMatchSchema.safeParse(report);
+      expect(result.success).toBe(false);
+      expect(result.error?.issues.map((i) => i.message)).toEqual(
+        expect.arrayContaining(['Choose a leader from the list', 'Choose a base from the list']),
+      );
+    });
+
+    it('rejects non-string card ids', () => {
+      expect(reportMatchSchema.safeParse({ ...report, leaderId: 42 }).success).toBe(false);
+      expect(reportMatchSchema.safeParse({ ...report, baseId: null }).success).toBe(false);
+    });
   });
 
   it('only accepts win, loss or draw', () => {

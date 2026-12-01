@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { initCards } from '@swu/shared';
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { createDatabase } from './db/database.js';
@@ -6,6 +8,7 @@ import { createRepositories, inTransaction } from './types/context.js';
 import { ensureActiveSeason } from './services/season.service.js';
 import { autoConfirmOverdueMatches } from './services/match.service.js';
 import { ratingSettings, recalculateSeason } from './services/recalculation.service.js';
+import { loadCardCatalog } from './services/cards.service.js';
 import { seedAdmin } from './services/seed.service.js';
 import { ConsoleMailer, ResendMailer } from './services/mailer.service.js';
 
@@ -14,6 +17,8 @@ const AUTO_CONFIRM_CHECK_MS = 5 * 60 * 1000;
 
 async function main(): Promise<void> {
   const config = loadConfig();
+  const catalog = await loadCardCatalog(path.join(config.cardsDataDir, 'cards.json'));
+  initCards(catalog);
   const connection = await createDatabase(config.databaseUrl);
   console.log(`Using ${connection.kind} database`);
   await migrateToLatest(connection);

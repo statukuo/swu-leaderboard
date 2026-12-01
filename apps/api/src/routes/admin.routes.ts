@@ -30,5 +30,9 @@ export function adminRoutes(ctx: AppContext): Router {
   const alerts = alertController(ctx);
   router.get('/alerts', alerts.list);
   router.post('/alerts/:id/dismiss', alerts.dismiss);
+
+  router.get('/cards/status', c.getCardsStatus);
+  router.post('/cards/sync', c.syncCards);
+
   return router;
 }

@@ -32,4 +32,19 @@ describe('AdminNav', () => {
     expect(await screen.findByText('No open alerts.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Alerts' })).toHaveClass('active');
   });
+
+  it('links to the cards section', async () => {
+    vi.spyOn(api, 'listUsers').mockResolvedValue({ users: [] });
+    vi.spyOn(api, 'getCardCatalogStatus').mockResolvedValue({
+      exists: true,
+      leaderCount: 1,
+      baseCount: 2,
+      updatedAt: 'unknown',
+    });
+    renderApp('/admin', admin);
+
+    await userEvent.setup().click(await screen.findByRole('link', { name: 'Cards' }));
+    expect(await screen.findByRole('heading', { name: 'Card catalog' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cards' })).toHaveClass('active');
+  });
 });

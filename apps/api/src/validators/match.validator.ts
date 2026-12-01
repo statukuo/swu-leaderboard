@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { BASE_IDS, LEADER_IDS, MATCH_RESULTS } from '@swu/shared';
+import { isValidBaseId, isValidLeaderId, MATCH_RESULTS } from '@swu/shared';
 
-const leader = z.enum(LEADER_IDS, { message: 'Choose a leader from the list' });
-const base = z.enum(BASE_IDS, { message: 'Choose a base from the list' });
+const leader = z.string().refine(isValidLeaderId, { message: 'Choose a leader from the list' });
+const base = z.string().refine(isValidBaseId, { message: 'Choose a base from the list' });
 
 export const reportMatchSchema = z
   .object({

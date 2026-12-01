@@ -15,6 +15,10 @@ export function createApp(ctx: AppContext): Express {
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
+  // Card images served at /cards/leaders/*.webp and /cards/bases/*.webp.
+  // Paths stored in cards.json stay unchanged; only the source directory moves.
+  app.use('/cards', express.static(path.join(config.cardsDataDir, 'cards')));
+
   app.use('/api', apiRoutes(ctx));
 
   // Serve the built React app, falling back to index.html for client-side routes.

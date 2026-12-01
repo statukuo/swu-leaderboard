@@ -50,7 +50,7 @@ export async function createTestApp(overrides: Partial<Config> = {}): Promise<Te
   const connection = await createDatabase(process.env.TEST_DATABASE_URL ?? 'sqlite::memory:');
   await migrateToLatest(connection);
   if (connection.kind === 'postgres') {
-    await sql`truncate table matches, player_ratings, seasons, users cascade`.execute(connection.db);
+    await sql`truncate table matches, player_ratings, seasons, users, meta_leaders cascade`.execute(connection.db);
   }
 
   const config = testConfig(overrides);

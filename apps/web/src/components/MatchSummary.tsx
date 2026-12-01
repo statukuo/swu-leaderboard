@@ -1,5 +1,5 @@
 import { baseLabel, leaderLabel, type CardLocale, type Match, type MatchSide } from '@swu/shared';
-import { formatDelta, formatFamiliarity, formatRematch } from './MatchList';
+import { formatDelta, formatFamiliarity, formatRematch, MetaBadge } from './MatchList';
 import { useCardLocale } from '../hooks/useCardLocale';
 
 function deck(side: MatchSide, locale: CardLocale): string {
@@ -20,9 +20,15 @@ export function MatchSummary({ match }: { match: Match }) {
       <dt>Result</dt>
       <dd>{result}</dd>
       <dt>{player1.displayName}</dt>
-      <dd>{deck(player1, locale)}</dd>
+      <dd>
+        {deck(player1, locale)}
+        {player1.metaLeader && <MetaBadge />}
+      </dd>
       <dt>{player2.displayName}</dt>
-      <dd>{deck(player2, locale)}</dd>
+      <dd>
+        {deck(player2, locale)}
+        {player2.metaLeader && <MetaBadge />}
+      </dd>
       <dt>Points</dt>
       <dd>
         {player1.displayName} {formatDelta(player1)} · {player2.displayName} {formatDelta(player2)}

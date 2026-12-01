@@ -35,6 +35,8 @@ export interface SeasonsTable {
   started_at: Timestamp;
   /** Null while the season is active. At most one season has no end (enforced by a unique index). */
   ended_at: NullableTimestamp;
+  /** Whether the leader familiarity bonus is used when rating this season's games. Defaults to on. */
+  leader_familiarity: ColumnType<boolean | number, number | undefined, number>;
   created_at: ColumnType<Date | string, string, never>;
 }
 
@@ -74,6 +76,8 @@ export interface MatchesTable {
   /** Confirmed games player1 had with this leader before the match, and the familiarity bonus that gave. */
   player1_leader_games: number | null;
   player1_familiarity: number | null;
+  /** Whether player1's leader was on the META list when the match was reported (or its leader last changed). */
+  player1_meta: ColumnType<boolean | number, number | undefined, number>;
   player2_id: string;
   player2_leader: string;
   player2_base: string;
@@ -82,8 +86,16 @@ export interface MatchesTable {
   /** Confirmed games player2 had with this leader before the match, and the familiarity bonus that gave. */
   player2_leader_games: number | null;
   player2_familiarity: number | null;
+  /** Whether player2's leader was on the META list when the match was reported (or its leader last changed). */
+  player2_meta: ColumnType<boolean | number, number | undefined, number>;
   created_at: ColumnType<Date | string, string, never>;
   updated_at: Timestamp;
+}
+
+/** Leaders the admin marked as META. One global list. */
+export interface MetaLeadersTable {
+  leader_id: string;
+  created_at: ColumnType<Date | string, string, never>;
 }
 
 /** Suspicious activity for admins. One open alert per type and player (or pair of players). */
@@ -107,6 +119,7 @@ export interface Database {
   player_ratings: PlayerRatingsTable;
   matches: MatchesTable;
   alerts: AlertsTable;
+  meta_leaders: MetaLeadersTable;
 }
 
 export type Db = Kysely<Database>;

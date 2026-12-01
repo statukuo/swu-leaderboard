@@ -60,10 +60,11 @@ describe('AdminSeasonsPage', () => {
     const rating = within(form).getByLabelText('Starting rating');
     await user.clear(rating);
     await user.type(rating, '1500');
+    await user.click(within(form).getByLabelText('Leader familiarity'));
     await user.click(within(form).getByRole('button', { name: 'Start new season' }));
 
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('End "Season 2"'));
-    expect(start).toHaveBeenCalledWith({ name: 'Season 3', startingRating: 1500 });
+    expect(start).toHaveBeenCalledWith({ name: 'Season 3', startingRating: 1500, leaderFamiliarity: false });
   });
 
   it('does nothing when the confirmation is cancelled', async () => {
@@ -99,6 +100,32 @@ describe('AdminSeasonsPage', () => {
     await user.type(input, 'Launch');
     await user.click(within(form).getByRole('button', { name: 'Rename' }));
     expect(rename).toHaveBeenCalledWith('s2', 'Launch');
+  });
+
+  it('turns leader familiarity off for the current season after confirmation', async () => {
+    mockSeasons();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const update = vi.spyOn(api, 'updateSeason').mockResolvedValue({ season: { ...current, leaderFamiliarity: false } });
+    renderApp('/admin/seasons', admin);
+    const user = userEvent.setup();
+
+    const toggle = await screen.findByLabelText('Leader familiarity bonus');
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Turn leader familiarity off for "Season 2"'));
+    expect(update).toHaveBeenCalledWith('s2', { leaderFamiliarity: false });
+  });
+
+  it('leaves leader familiarity alone when the confirmation is cancelled', async () => {
+    mockSeasons();
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const update = vi.spyOn(api, 'updateSeason');
+    renderApp('/admin/seasons', admin);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByLabelText('Leader familiarity bonus'));
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('lists unranked players last, without a position', async () => {

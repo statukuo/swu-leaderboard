@@ -6,8 +6,8 @@ import {
   getPlayerResults,
   getStandings,
   listSeasons,
-  renameSeason,
   startNewSeason,
+  updateSeason,
 } from '../services/season.service.js';
 import { startSeasonSchema, updateSeasonSchema } from '../validators/season.validator.js';
 import type { AppContext } from '../types/context.js';
@@ -52,10 +52,10 @@ export function seasonController(ctx: AppContext) {
     res.status(201).json({ season: toPublicSeason(season) });
   };
 
-  const rename: RequestHandler<SeasonParams> = async (req, res) => {
-    const { name } = updateSeasonSchema.parse(req.body);
-    res.json({ season: toPublicSeason(await renameSeason(req.params.id, name, ctx)) });
+  const update: RequestHandler<SeasonParams> = async (req, res) => {
+    const input = updateSeasonSchema.parse(req.body);
+    res.json({ season: toPublicSeason(await updateSeason(req.params.id, input, ctx)) });
   };
 
-  return { list, standings, leaderboard, popularLeaders, myResults, myLeaders, start, rename };
+  return { list, standings, leaderboard, popularLeaders, myResults, myLeaders, start, update };
 }

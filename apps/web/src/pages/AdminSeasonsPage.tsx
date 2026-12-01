@@ -23,6 +23,7 @@ function seasonLabel(season: Season): string {
 function StartSeasonForm({ current, onStarted }: { current: Season | null; onStarted: () => void }) {
   const [name, setName] = useState('');
   const [startingRating, setStartingRating] = useState(String(DEFAULT_STARTING_RATING));
+  const [leaderFamiliarity, setLeaderFamiliarity] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
@@ -34,7 +35,7 @@ function StartSeasonForm({ current, onStarted }: { current: Season | null; onSta
     if (!window.confirm(message)) return;
     setError(null);
     try {
-      await api.startSeason({ name: name.trim() || undefined, startingRating: Number(startingRating) });
+      await api.startSeason({ name: name.trim() || undefined, startingRating: Number(startingRating), leaderFamiliarity });
       setName('');
       onStarted();
     } catch (err) {
@@ -59,6 +60,14 @@ function StartSeasonForm({ current, onStarted }: { current: Season | null; onSta
           step={1}
           required
         />
+      </label>
+      <label className="seasons__checkbox">
+        <input
+          type="checkbox"
+          checked={leaderFamiliarity}
+          onChange={(e) => setLeaderFamiliarity(e.target.checked)}
+        />
+        Leader familiarity
       </label>
       <button type="submit" className="btn btn--primary">
         Start new season
@@ -102,6 +111,52 @@ function RenameSeasonForm({ season, onRenamed }: { season: Season; onRenamed: ()
         </p>
       )}
     </form>
+  );
+}
+
+const FAMILIARITY_HELP =
+  'Players who often use the same leader are expected to win more with it: they gain fewer points for a win and ' +
+  'lose more for a loss.';
+
+function LeaderFamiliarityToggle({ season, onChanged }: { season: Season; onChanged: () => void }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleChange(enabled: boolean) {
+    const message =
+      `Turn leader familiarity ${enabled ? 'on' : 'off'} for "${season.name}"? ` +
+      'Every confirmed match of the season is recalculated, so ratings can change.';
+    if (!window.confirm(message)) return;
+    setError(null);
+    setSaving(true);
+    try {
+      await api.updateSeason(season.id, { leaderFamiliarity: enabled });
+      onChanged();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="form">
+      <label className="seasons__checkbox" title={FAMILIARITY_HELP}>
+        <input
+          type="checkbox"
+          checked={season.leaderFamiliarity}
+          disabled={saving}
+          onChange={(e) => void handleChange(e.target.checked)}
+        />
+        Leader familiarity bonus
+      </label>
+      <p className="seasons__meta">{FAMILIARITY_HELP}</p>
+      {error && (
+        <p className="alert alert--error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -190,6 +245,11 @@ export function AdminSeasonsPage() {
 
   const current = seasons?.find((s) => s.isActive) ?? null;
 
+  async function handleSettingsChanged() {
+    await loadSeasons();
+    if (selectedId) setStandings(await api.getStandings(selectedId).catch(() => null));
+  }
+
   async function handleStarted() {
     setSelectedId(null);
     await loadSeasons();
@@ -215,6 +275,7 @@ export function AdminSeasonsPage() {
               {current.startingRating}
             </p>
             <RenameSeasonForm key={current.id + current.name} season={current} onRenamed={loadSeasons} />
+            <LeaderFamiliarityToggle season={current} onChanged={handleSettingsChanged} />
           </>
         ) : (
           seasons && <p>No season is running.</p>

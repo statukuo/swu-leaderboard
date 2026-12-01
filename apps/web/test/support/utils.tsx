@@ -15,6 +15,7 @@ export function makeSeason(overrides: Partial<Season> = {}): Season {
     startedAt: '2026-01-01T00:00:00.000Z',
     endedAt: null,
     isActive: true,
+    leaderFamiliarity: true,
     ...overrides,
   };
 }
@@ -56,6 +57,7 @@ export function makeMatch(overrides: Partial<Match> = {}): Match {
       ratingAfter: 1216,
       leaderGames: 0,
       familiarityBonus: 0,
+      metaLeader: false,
     },
     player2: {
       userId: 'u2',
@@ -66,6 +68,7 @@ export function makeMatch(overrides: Partial<Match> = {}): Match {
       ratingAfter: 1184,
       leaderGames: 0,
       familiarityBonus: 0,
+      metaLeader: false,
     },
     ...overrides,
   };
@@ -109,6 +112,7 @@ export function renderApp(route: string, user: PublicUser | null) {
   if (!vi.isMockFunction(api.getPopularLeaders)) {
     vi.spyOn(api, 'getPopularLeaders').mockResolvedValue({ season: makeSeason(), leaders: [] });
   }
+  if (!vi.isMockFunction(api.getMetaLeaders)) vi.spyOn(api, 'getMetaLeaders').mockResolvedValue({ leaderIds: [] });
   if (!vi.isMockFunction(api.getLeaderboard)) {
     vi.spyOn(api, 'getLeaderboard').mockResolvedValue({ unranked: [], minGames: 3, season: makeSeason(), standings: [] });
   }

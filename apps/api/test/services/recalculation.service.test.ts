@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { confirmOverdueMatches, rateMatch, recalculateSeason } from '../../src/services/recalculation.service.js';
+import { confirmOverdueMatches, metaBonus, rateMatch, recalculateSeason } from '../../src/services/recalculation.service.js';
 import { rateGame } from '../../src/utils/elo.js';
 import { createRepositories } from '../../src/types/context.js';
 import type { MatchOutcome } from '@swu/shared';
@@ -10,7 +10,7 @@ const K = 32;
 /** Rematch dampening off: every game counts fully. */
 const NO_REMATCH = { freeGames: 1000, decay: 1, minFactor: 1, windowDays: 7 };
 /** Plain ELO: familiarity and rematch dampening off, so the replay order is all that matters. */
-const SETTINGS = { kFactor: K, familiarity: { maxBonus: 0, scaleGames: 10 }, rematch: NO_REMATCH };
+const SETTINGS = { kFactor: K, familiarity: { maxBonus: 0, scaleGames: 10 }, metaLeaderBonus: 0, rematch: NO_REMATCH };
 
 describe('recalculation', () => {
   let t: TestApp;
@@ -131,7 +131,7 @@ describe('recalculation', () => {
   });
 
   describe('leader familiarity', () => {
-    const FAMILIAR = { kFactor: K, familiarity: { maxBonus: 60, scaleGames: 10 }, rematch: NO_REMATCH };
+    const FAMILIAR = { kFactor: K, familiarity: { maxBonus: 60, scaleGames: 10 }, metaLeaderBonus: 0, rematch: NO_REMATCH };
     const LUKE = 'luke-skywalker-faithful-friend';
     const VADER = 'darth-vader-dark-lord-of-the-sith';
     const KRENNIC = 'director-krennic-aspiring-to-authority';
@@ -218,10 +218,10 @@ describe('recalculation', () => {
     it('reports each side’s games and bonus with the new ratings', () => {
       const result = rateMatch(
         'player2',
-        { rating: 1200, leaderGames: 10 },
-        { rating: 1200, leaderGames: 0 },
+        { rating: 1200, leaderGames: 10, metaLeader: false },
+        { rating: 1200, leaderGames: 0, metaLeader: false },
         0,
-        { kFactor: K, familiarity: { maxBonus: 60, scaleGames: 10 }, rematch: NO_REMATCH },
+        { kFactor: K, familiarity: { maxBonus: 60, scaleGames: 10 }, metaLeaderBonus: 0, rematch: NO_REMATCH },
       );
       expect(result).toMatchObject({ rematchGames: 0, pointsPercent: 100 });
       expect(result.player1).toMatchObject({ before: 1200, leaderGames: 10, familiarityBonus: 38 });
@@ -229,6 +229,33 @@ describe('recalculation', () => {
       // The newcomer's upset is worth more than the plain 16 points.
       expect(result.player2.after - 1200).toBeGreaterThan(16);
       expect(result.player1.after - 1200).toBe(-(result.player2.after - 1200));
+    });
+
+    describe('META leaders', () => {
+      const META = { kFactor: K, familiarity: { maxBonus: 0, scaleGames: 10 }, metaLeaderBonus: 50, rematch: NO_REMATCH };
+      const side = (metaLeader: boolean) => ({ rating: 1200, leaderGames: 0, metaLeader });
+
+      it('gives a META player fewer points for a win and more for an upset against them', () => {
+        const metaWins = rateMatch('player1', side(true), side(false), 0, META);
+        const upset = rateMatch('player2', side(true), side(false), 0, META);
+        expect(metaWins.player1.after - 1200).toBeLessThan(16);
+        expect(upset.player2.after - 1200).toBeGreaterThan(16);
+        expect(upset.player1.after - 1200).toBe(-(upset.player2.after - 1200));
+      });
+
+      it('cancels out when both leaders are META, and does nothing when the bonus is 0', () => {
+        expect(rateMatch('player1', side(true), side(true), 0, META).player1.after).toBe(1216);
+        expect(rateMatch('player1', side(true), side(false), 0, { ...META, metaLeaderBonus: 0 }).player1.after).toBe(1216);
+      });
+    });
+  });
+
+  describe('metaBonus', () => {
+    it('is the configured bonus for a META leader only, and never negative or NaN', () => {
+      expect(metaBonus(true, { metaLeaderBonus: 50 })).toBe(50);
+      expect(metaBonus(false, { metaLeaderBonus: 50 })).toBe(0);
+      expect(metaBonus(true, { metaLeaderBonus: -10 })).toBe(0);
+      expect(metaBonus(true, { metaLeaderBonus: Number.NaN })).toBe(0);
     });
   });
 });

@@ -9,6 +9,8 @@ import { addUserDeactivation } from './006_add_user_deactivation.js';
 import { createAlerts } from './007_create_alerts.js';
 import { addLeaderFamiliarity } from './008_add_leader_familiarity.js';
 import { addRematchDampening } from './009_add_rematch_dampening.js';
+import { addSeasonLeaderFamiliarity } from './010_add_season_leader_familiarity.js';
+import { createMetaLeaders } from './011_create_meta_leaders.js';
 
 /** All migrations, in order. Add new ones at the end with the next number; never edit one that has shipped. */
 export function migrations(kind: DatabaseKind): Record<string, Migration> {
@@ -22,5 +24,7 @@ export function migrations(kind: DatabaseKind): Record<string, Migration> {
     '007_create_alerts': createAlerts(kind),
     '008_add_leader_familiarity': addLeaderFamiliarity(kind),
     '009_add_rematch_dampening': addRematchDampening(kind),
+    '010_add_season_leader_familiarity': addSeasonLeaderFamiliarity(kind),
+    '011_create_meta_leaders': createMetaLeaders(kind),
   };
 }

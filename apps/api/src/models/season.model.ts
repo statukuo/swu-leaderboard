@@ -8,6 +8,8 @@ export interface Season {
   startingRating: number;
   startedAt: Date;
   endedAt: Date | null;
+  /** Whether the leader familiarity bonus is used when rating this season's games. */
+  leaderFamiliarity: boolean;
 }
 
 export function seasonFromRow(row: Selectable<SeasonsTable>): Season {
@@ -17,6 +19,7 @@ export function seasonFromRow(row: Selectable<SeasonsTable>): Season {
     startingRating: row.starting_rating,
     startedAt: new Date(row.started_at),
     endedAt: row.ended_at ? new Date(row.ended_at) : null,
+    leaderFamiliarity: Boolean(row.leader_familiarity),
   };
 }
 
@@ -32,5 +35,6 @@ export function toPublicSeason(season: Season): PublicSeason {
     startedAt: season.startedAt.toISOString(),
     endedAt: season.endedAt?.toISOString() ?? null,
     isActive: isActive(season),
+    leaderFamiliarity: season.leaderFamiliarity,
   };
 }

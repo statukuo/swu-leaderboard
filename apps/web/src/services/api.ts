@@ -18,6 +18,8 @@ import type {
   SeasonResult,
   SeasonStandings,
   StartSeasonInput,
+  UpdateSeasonInput,
+  MetaLeaders,
   UpdateProfileInput,
   UserListFilter,
   UserStatus,
@@ -109,11 +111,16 @@ export const api = {
   getLeaderboard: () => request<SeasonStandings>('GET', '/leaderboard'),
   /** Public: the current season's most played leaders. 404 when no season is running. */
   getPopularLeaders: (limit = 10) => request<SeasonLeaderUsage>('GET', `/leaderboard/leaders?limit=${limit}`),
+  /** Public: the leaders the admin marked as META. */
+  getMetaLeaders: () => request<MetaLeaders>('GET', '/leaderboard/meta'),
+  setMetaLeaders: (leaderIds: string[]) => request<MetaLeaders>('PUT', '/admin/meta-leaders', { leaderIds }),
   listSeasons: () => request<{ seasons: Season[] }>('GET', '/seasons'),
   /** `seasonId` can be "current". */
   getStandings: (seasonId: string) => request<SeasonStandings>('GET', `/seasons/${seasonId}/standings`),
   startSeason: (input: StartSeasonInput) => request<{ season: Season }>('POST', '/admin/seasons', input),
   renameSeason: (id: string, name: string) => request<{ season: Season }>('PATCH', `/admin/seasons/${id}`, { name }),
+  updateSeason: (id: string, input: UpdateSeasonInput) =>
+    request<{ season: Season }>('PATCH', `/admin/seasons/${id}`, input),
 };
 
 export function errorMessage(err: unknown): string {

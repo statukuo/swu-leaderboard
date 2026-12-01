@@ -75,6 +75,8 @@ export interface Season {
   /** Null while the season is active. */
   endedAt: string | null;
   isActive: boolean;
+  /** Whether the hidden leader familiarity bonus is used when rating this season's games. */
+  leaderFamiliarity: boolean;
 }
 
 /** A player's line in a season's standings. */
@@ -121,12 +123,21 @@ export interface StartSeasonInput {
   /** Defaults to "Season N". */
   name?: string;
   startingRating?: number;
+  /** Defaults to on. */
+  leaderFamiliarity?: boolean;
 }
 
+/** At least one field. Leader familiarity can only be changed in the active season. */
 export interface UpdateSeasonInput {
-  name: string;
+  name?: string;
+  leaderFamiliarity?: boolean;
 }
 
+
+/** Leaders the admin marked as META. Playing one gives a hidden rating bonus (like leader familiarity). */
+export interface MetaLeaders {
+  leaderIds: string[];
+}
 
 /** A player that can be picked as an opponent. */
 export interface Player {
@@ -162,6 +173,8 @@ export interface MatchSide {
   leaderGames: number | null;
   /** Hidden rating bonus that experience gave in the expected-result calculation. */
   familiarityBonus: number | null;
+  /** Whether the leader was on the META list when the match was reported (a hidden rating bonus). */
+  metaLeader: boolean;
 }
 
 /**

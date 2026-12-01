@@ -7,10 +7,12 @@ import {
   type StartSeasonInput,
   type Standing,
   type UnrankedPlayer,
+  type UpdateSeasonInput,
 } from '@swu/shared';
 import { isActive, toPublicSeason, type Season } from '../models/season.model.js';
 import { gamesPlayed, type RatedPlayer } from '../models/playerRating.model.js';
-import { confirmOverdueMatches, ratingSettings } from './recalculation.service.js';
+import { confirmOverdueMatches, ratingSettings, recalculateSeason } from './recalculation.service.js';
+import { refreshOpenMatchPoints } from './match.service.js';
 import { HttpError } from '../utils/httpError.js';
 import { leaderUsage, seasonVariety, varietyOf, type PlayerVariety } from './variety.service.js';
 import { inTransaction, type AppContext } from '../types/context.js';
@@ -66,6 +68,7 @@ export async function startNewSeason(input: StartSeasonInput, ctx: AppContext): 
       name: input.name ?? `Season ${(await seasons.count()) + 1}`,
       startingRating: input.startingRating ?? DEFAULT_STARTING_RATING,
       startedAt: now,
+      leaderFamiliarity: input.leaderFamiliarity ?? true,
     });
     await ratings.addApprovedPlayers(season.id, season.startingRating);
     return season;
@@ -138,9 +141,28 @@ export async function getPlayerResults(userId: string, ctx: AppContext): Promise
   return results;
 }
 
-export async function renameSeason(id: string, name: string, ctx: AppContext): Promise<Season> {
-  await findSeasonOr404(id, ctx);
-  return ctx.seasons.rename(id, name);
+/**
+ * Renames a season and/or turns its leader familiarity bonus on or off. Changing familiarity is only allowed in
+ * the active season (ended seasons keep their final results); it recalculates every confirmed match of the season
+ * and the points shown on its pending and disputed ones.
+ */
+export async function updateSeason(id: string, input: UpdateSeasonInput, ctx: AppContext): Promise<Season> {
+  let season = await findSeasonOr404(id, ctx);
+  const familiarityChanges =
+    input.leaderFamiliarity !== undefined && input.leaderFamiliarity !== season.leaderFamiliarity;
+  if (familiarityChanges && !isActive(season)) {
+    throw new HttpError(400, 'Leader familiarity can only be changed in the current season');
+  }
+  return inTransaction(ctx, async (repos) => {
+    if (familiarityChanges) await repos.seasons.lock(id);
+    if (input.name !== undefined) season = await repos.seasons.rename(id, input.name);
+    if (familiarityChanges) {
+      season = await repos.seasons.setLeaderFamiliarity(id, input.leaderFamiliarity!);
+      await recalculateSeason(id, repos, ratingSettings(ctx.config));
+      await refreshOpenMatchPoints(id, repos, ctx);
+    }
+    return season;
+  });
 }
 
 /** The player's record with each leader they used in a season ("current" or an id), most played first. */

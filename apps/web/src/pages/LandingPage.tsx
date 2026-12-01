@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { getRandomLeaderIdList, Leader } from '@swu/shared';
 import { Leaderboard } from '../components/Leaderboard';
 import { PopularLeaders } from '../components/PopularLeaders';
+import { MetaLeaders } from '../components/MetaLeaders';
 import './LandingPage.less';
 
 /** Public home: the current season's leaderboard and most played leaders, with a prompt to join. */
@@ -44,6 +45,7 @@ export function LandingPage() {
         )}
       </div>
       <Leaderboard />
+      <MetaLeaders />
       <PopularLeaders />
     </section>
   );

@@ -20,6 +20,7 @@ import {
   rateMatch,
   recalculateSeason,
   rematchWindowStart,
+  settingsForSeason,
 } from './recalculation.service.js';
 import { checkAfterAutoConfirm, checkAfterReport } from './alert.service.js';
 import { toPublicAlert } from '../models/alert.model.js';
@@ -44,12 +45,15 @@ async function assertSeasonActive(match: Match, ctx: AppContext, action: string)
 
 /**
  * Points for a match between the players as they stand right now (the report-time calculation), including each
- * player's familiarity with the leader they used and how often they already played each other recently.
+ * player's familiarity with the leader they used, whether that leader is META and how often they already played
+ * each other recently.
  */
+type PointsSide = { userId: string; leaderId: string; metaLeader: boolean };
+
 async function currentPoints(
   seasonId: string,
-  side1: { userId: string; leaderId: string },
-  side2: { userId: string; leaderId: string },
+  side1: PointsSide,
+  side2: PointsSide,
   outcome: MatchOutcome,
   repos: Repositories,
   ctx: AppContext,
@@ -58,11 +62,12 @@ async function currentPoints(
   // Normally both players already have a rating; this covers players added before the season existed.
   await repos.ratings.addPlayer(seasonId, side1.userId, season.startingRating);
   await repos.ratings.addPlayer(seasonId, side2.userId, season.startingRating);
-  const side = async ({ userId, leaderId }: { userId: string; leaderId: string }) => ({
+  const side = async ({ userId, leaderId, metaLeader }: PointsSide) => ({
     rating: (await repos.ratings.find(seasonId, userId))!.rating,
     leaderGames: await repos.matches.countConfirmedWithLeader(seasonId, userId, leaderId),
+    metaLeader,
   });
-  const settings = ratingSettings(ctx.config);
+  const settings = settingsForSeason(ratingSettings(ctx.config), season);
   const rematchGames = await repos.matches.countConfirmedBetweenSince(
     seasonId,
     side1.userId,
@@ -70,6 +75,26 @@ async function currentPoints(
     rematchWindowStart(new Date(), settings.rematch),
   );
   return rateMatch(outcome, await side(side1), await side(side2), rematchGames, settings);
+}
+
+/**
+ * Recalculates the points stored on the season's pending and disputed matches from the players' current ratings,
+ * e.g. after the season's rating settings changed. Call inside a transaction.
+ */
+export async function refreshOpenMatchPoints(seasonId: string, repos: Repositories, ctx: AppContext): Promise<void> {
+  for (const match of await repos.matches.list({ seasonId, status: ['pending', 'disputed'], limit: 10_000 })) {
+    await repos.matches.setRatings(
+      match.id,
+      await currentPoints(
+        seasonId,
+        { userId: match.player1.userId, leaderId: match.player1.leaderId, metaLeader: match.player1.metaLeader },
+        { userId: match.player2.userId, leaderId: match.player2.leaderId, metaLeader: match.player2.metaLeader },
+        match.outcome,
+        repos,
+        ctx,
+      ),
+    );
+  }
 }
 
 /** Moves a match to a new status and, when that changes what counts, recalculates the season. */
@@ -111,15 +136,22 @@ export async function reportMatch(reporter: User, input: ReportMatchInput, ctx: 
 
   const match = await inTransaction(ctx, async (repos) => {
     await repos.seasons.lock(season.id);
+    // Whether each leader is META is fixed now, so later changes to the META list don't touch this match.
+    const side1 = { userId: reporter.id, leaderId: input.leaderId, metaLeader: await repos.metaLeaders.has(input.leaderId) };
+    const side2 = {
+      userId: opponent.id,
+      leaderId: input.opponentLeaderId,
+      metaLeader: await repos.metaLeaders.has(input.opponentLeaderId),
+    };
     return repos.matches.create({
       seasonId: season.id,
       outcome,
-      player1: { userId: reporter.id, leaderId: input.leaderId, baseId: input.baseId },
-      player2: { userId: opponent.id, leaderId: input.opponentLeaderId, baseId: input.opponentBaseId },
+      player1: { ...side1, baseId: input.baseId },
+      player2: { ...side2, baseId: input.opponentBaseId },
       ratings: await currentPoints(
         season.id,
-        { userId: reporter.id, leaderId: input.leaderId },
-        { userId: opponent.id, leaderId: input.opponentLeaderId },
+        side1,
+        side2,
         outcome,
         repos,
         ctx,
@@ -210,17 +242,25 @@ export async function updateMatch(id: string, input: AdminUpdateMatchInput, ctx:
     await repos.seasons.lock(match.seasonId);
     const current = (await repos.matches.findById(id))!;
     if (current.status !== match.status) throw new HttpError(409, 'This match changed meanwhile, please reload');
-    await repos.matches.update(id, input);
+    // A changed leader is checked against today's META list; an unchanged one keeps what it had when reported.
+    const metaOf = async (leaderId: string | undefined, stored: Match['player1']) =>
+      leaderId === undefined || leaderId === stored.leaderId ? undefined : repos.metaLeaders.has(leaderId);
+    await repos.matches.update(id, {
+      ...input,
+      player1MetaLeader: await metaOf(input.player1LeaderId, current.player1),
+      player2MetaLeader: await metaOf(input.player2LeaderId, current.player2),
+    });
     if (current.status === 'confirmed') {
       await recalculateSeason(match.seasonId, repos, ratingSettings(ctx.config));
     } else {
+      const updated = (await repos.matches.findById(id))!;
       await repos.matches.setRatings(
         id,
         await currentPoints(
           match.seasonId,
-          { userId: current.player1.userId, leaderId: input.player1LeaderId ?? current.player1.leaderId },
-          { userId: current.player2.userId, leaderId: input.player2LeaderId ?? current.player2.leaderId },
-          input.outcome ?? current.outcome,
+          updated.player1,
+          updated.player2,
+          updated.outcome,
           repos,
           ctx,
         ),

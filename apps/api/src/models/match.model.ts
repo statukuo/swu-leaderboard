@@ -10,6 +10,8 @@ export interface MatchPlayer {
   /** Confirmed games with this leader before the match, and the familiarity bonus that gave. */
   leaderGames: number | null;
   familiarityBonus: number | null;
+  /** Whether the leader was on the META list when the match was reported (or its leader was last changed). */
+  metaLeader: boolean;
 }
 
 export interface Match {

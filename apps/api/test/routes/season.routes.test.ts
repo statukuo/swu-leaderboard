@@ -92,6 +92,64 @@ describe('season routes', () => {
       expect(res.body.season.name).toBe('Spring');
       expect((await admin.patch(`/api/admin/seasons/${id}`).send({ name: '' })).status).toBe(400);
       expect((await admin.patch('/api/admin/seasons/nope').send({ name: 'X' })).status).toBe(404);
+      expect((await admin.patch(`/api/admin/seasons/${id}`).send({})).status).toBe(400);
+    });
+
+    it('turns leader familiarity off and on, recalculating confirmed and open matches', async () => {
+      const id = await currentSeasonId();
+      const rey = await signIn(t, { displayName: 'Rey' });
+      const kylo = await signIn(t, { displayName: 'Kylo' });
+      // Rey keeps the same leader while Kylo changes every game, so only Rey builds up familiarity.
+      const kyloLeaders = [
+        'boba-fett-collecting-the-bounty',
+        'director-krennic-aspiring-to-authority',
+        'emperor-palpatine-galactic-ruler',
+        'darth-vader-dark-lord-of-the-sith',
+      ];
+      const report = () =>
+        rey.agent.post('/api/matches').send({
+          leaderId: 'luke-skywalker-faithful-friend',
+          baseId: 'echo-base',
+          opponentId: kylo.user.id,
+          opponentLeaderId: kyloLeaders.shift(),
+          opponentBaseId: 'command-center',
+          result: 'win',
+        });
+      for (let i = 0; i < 3; i++) {
+        const res = await report();
+        await kylo.agent.post(`/api/matches/${res.body.match.id}/confirm`).expect(200);
+      }
+      const pendingId = (await report()).body.match.id;
+
+      const bonuses = async () =>
+        (await t.ctx.matches.list({ seasonId: id })).map((m) => (m.player1.familiarityBonus ?? 0) + (m.player2.familiarityBonus ?? 0));
+      const reyRating = async () => (await t.ctx.ratings.find(id, rey.user.id))!.rating;
+      expect((await bonuses()).some((b) => b > 0)).toBe(true);
+      const ratingWith = await reyRating();
+
+      const off = await admin.patch(`/api/admin/seasons/${id}`).send({ leaderFamiliarity: false });
+      expect(off.status).toBe(200);
+      expect(off.body.season.leaderFamiliarity).toBe(false);
+      expect(await bonuses()).toEqual([0, 0, 0, 0]);
+      expect((await t.ctx.matches.findById(pendingId))!.player1.leaderGames).toBe(3);
+      const ratingWithout = await reyRating();
+      expect(ratingWithout).toBeGreaterThan(ratingWith);
+
+      const on = await admin.patch(`/api/admin/seasons/${id}`).send({ leaderFamiliarity: true });
+      expect(on.body.season.leaderFamiliarity).toBe(true);
+      expect((await bonuses()).some((b) => b > 0)).toBe(true);
+      expect(await reyRating()).toBe(ratingWith);
+    });
+
+    it('only changes leader familiarity in the current season', async () => {
+      const oldId = await currentSeasonId();
+      await admin.post('/api/admin/seasons').send({ leaderFamiliarity: false }).expect(201);
+      expect((await admin.get('/api/seasons')).body.seasons[0]).toMatchObject({ isActive: true, leaderFamiliarity: false });
+
+      const res = await admin.patch(`/api/admin/seasons/${oldId}`).send({ leaderFamiliarity: false });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toBe('Leader familiarity can only be changed in the current season');
+      expect((await admin.patch(`/api/admin/seasons/${oldId}`).send({ name: 'Old' })).body.season.name).toBe('Old');
     });
   });
 

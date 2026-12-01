@@ -21,8 +21,9 @@ export interface AppliedRatings {
 export interface NewMatch {
   seasonId: string;
   outcome: MatchOutcome;
-  player1: { userId: string; leaderId: string; baseId: string };
-  player2: { userId: string; leaderId: string; baseId: string };
+  /** `metaLeader`: whether the leader is META right now. Defaults to false. */
+  player1: { userId: string; leaderId: string; baseId: string; metaLeader?: boolean };
+  player2: { userId: string; leaderId: string; baseId: string; metaLeader?: boolean };
   /** Points as calculated at report time. */
   ratings: AppliedRatings;
   playedAt?: Date;
@@ -34,6 +35,8 @@ export interface MatchChanges {
   player1BaseId?: string;
   player2LeaderId?: string;
   player2BaseId?: string;
+  player1MetaLeader?: boolean;
+  player2MetaLeader?: boolean;
 }
 
 export interface MatchFilter {
@@ -65,6 +68,7 @@ function matchFromRow(row: Selectable<MatchesTable>): Match {
       ratingAfter: row.player1_rating_after,
       leaderGames: row.player1_leader_games,
       familiarityBonus: row.player1_familiarity,
+      metaLeader: Boolean(row.player1_meta),
     },
     player2: {
       userId: row.player2_id,
@@ -74,6 +78,7 @@ function matchFromRow(row: Selectable<MatchesTable>): Match {
       ratingAfter: row.player2_rating_after,
       leaderGames: row.player2_leader_games,
       familiarityBonus: row.player2_familiarity,
+      metaLeader: Boolean(row.player2_meta),
     },
     updatedAt: new Date(row.updated_at),
   };
@@ -104,6 +109,7 @@ export class MatchRepository {
         player1_rating_after: input.ratings.player1.after,
         player1_leader_games: input.ratings.player1.leaderGames,
         player1_familiarity: input.ratings.player1.familiarityBonus,
+        player1_meta: input.player1.metaLeader ? 1 : 0,
         player2_id: input.player2.userId,
         player2_leader: input.player2.leaderId,
         player2_base: input.player2.baseId,
@@ -111,6 +117,7 @@ export class MatchRepository {
         player2_rating_after: input.ratings.player2.after,
         player2_leader_games: input.ratings.player2.leaderGames,
         player2_familiarity: input.ratings.player2.familiarityBonus,
+        player2_meta: input.player2.metaLeader ? 1 : 0,
         created_at: now,
         updated_at: now,
       })
@@ -250,6 +257,8 @@ export class MatchRepository {
         player1_base: changes.player1BaseId,
         player2_leader: changes.player2LeaderId,
         player2_base: changes.player2BaseId,
+        player1_meta: changes.player1MetaLeader === undefined ? undefined : changes.player1MetaLeader ? 1 : 0,
+        player2_meta: changes.player2MetaLeader === undefined ? undefined : changes.player2MetaLeader ? 1 : 0,
         updated_at: new Date().toISOString(),
       })
       .where('id', '=', id)

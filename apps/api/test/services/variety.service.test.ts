@@ -10,6 +10,7 @@ function match(p1: string, l1: string, p2: string, l2: string, outcome: MatchOut
     userId,
     leaderId,
     baseId: 'echo-base',
+    metaLeader: false,
     ratingBefore: 1200,
     ratingAfter: 1200,
     leaderGames: 0,

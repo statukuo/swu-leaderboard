@@ -6,6 +6,7 @@ import { SeasonRepository } from '../repositories/season.repository.js';
 import { PlayerRatingRepository } from '../repositories/playerRating.repository.js';
 import { MatchRepository } from '../repositories/match.repository.js';
 import { AlertRepository } from '../repositories/alert.repository.js';
+import { MetaLeaderRepository } from '../repositories/metaLeader.repository.js';
 
 export interface Repositories {
   users: UserRepository;
@@ -13,6 +14,7 @@ export interface Repositories {
   ratings: PlayerRatingRepository;
   matches: MatchRepository;
   alerts: AlertRepository;
+  metaLeaders: MetaLeaderRepository;
 }
 
 /** Dependencies shared by routes, controllers and services. */
@@ -29,6 +31,7 @@ export function createRepositories(db: Db): Repositories {
     ratings: new PlayerRatingRepository(db),
     matches: new MatchRepository(db),
     alerts: new AlertRepository(db),
+    metaLeaders: new MetaLeaderRepository(db),
   };
 }
 

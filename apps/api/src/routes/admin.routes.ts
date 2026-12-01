@@ -3,6 +3,7 @@ import { adminController } from '../controllers/admin.controller.js';
 import { seasonController } from '../controllers/season.controller.js';
 import { matchController } from '../controllers/match.controller.js';
 import { alertController } from '../controllers/alert.controller.js';
+import { metaLeaderController } from '../controllers/metaLeader.controller.js';
 import type { AppContext } from '../types/context.js';
 
 /** Mount behind requireAuth and requireAdmin. */
@@ -20,7 +21,7 @@ export function adminRoutes(ctx: AppContext): Router {
 
   const seasons = seasonController(ctx);
   router.post('/seasons', seasons.start);
-  router.patch('/seasons/:id', seasons.rename);
+  router.patch('/seasons/:id', seasons.update);
 
   const matches = matchController(ctx);
   router.patch('/matches/:id', matches.update);
@@ -30,6 +31,9 @@ export function adminRoutes(ctx: AppContext): Router {
   const alerts = alertController(ctx);
   router.get('/alerts', alerts.list);
   router.post('/alerts/:id/dismiss', alerts.dismiss);
+
+  // Global list; only matches reported afterwards use it.
+  router.put('/meta-leaders', metaLeaderController(ctx).replace);
 
   router.get('/cards/status', c.getCardsStatus);
   router.post('/cards/sync', c.syncCards);

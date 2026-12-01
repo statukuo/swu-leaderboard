@@ -16,3 +16,7 @@ export const userListQuerySchema = z.object({ status: z.enum([...USER_STATUSES, 
 export const alertListQuerySchema = z.object({
   status: z.enum(['open', 'dismissed', 'all']).default('open'),
 });
+
+export const metaLeadersSchema = z
+  .object({ leaderIds: z.array(z.string().trim().min(1).max(200)).max(200, 'At most 200 META leaders') })
+  .strict();

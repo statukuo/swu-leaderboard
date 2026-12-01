@@ -38,13 +38,23 @@ export function formatPoints(side: MatchSide): string {
   return `${delta >= 0 ? '+' : ''}${delta}`;
 }
 
+/** Marks a leader that was META when the match was reported. */
+export function MetaBadge() {
+  return (
+    <span className="badge" title="META leader when the match was reported: hidden rating bonus">
+      META
+    </span>
+  );
+}
+
 function Deck({ side }: { side: MatchSide }) {
   const locale = useCardLocale();
   return (
     <>
       <strong>{side.displayName}</strong>
       <div className="muted">
-        {leaderLabel(side.leaderId, locale)} · {baseLabel(side.baseId, locale)}
+        {leaderLabel(side.leaderId, locale)}
+        {side.metaLeader && <MetaBadge />} · {baseLabel(side.baseId, locale)}
       </div>
     </>
   );

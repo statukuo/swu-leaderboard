@@ -25,6 +25,8 @@ export interface Config {
   eloKFactor: number;
   /** Hidden rating bonus for experience with a leader (see packages/shared/src/familiarity.ts). */
   familiarity: { maxBonus: number; scaleGames: number };
+  /** Hidden rating bonus for playing a leader on the admin's META list (see rateMatch in services/recalculation.service.ts). */
+  metaLeaderBonus: number;
   /** Fewer points for games against the same opponent (see packages/shared/src/rematch.ts). */
   rematch: { freeGames: number; decay: number; minFactor: number; windowDays: number };
   /** A pending match confirms itself this many hours after it was reported. */
@@ -82,6 +84,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       maxBonus: Number(env.FAMILIARITY_MAX_BONUS ?? 60),
       scaleGames: Number(env.FAMILIARITY_SCALE_GAMES ?? 10),
     },
+    metaLeaderBonus: Number(env.META_LEADER_BONUS ?? 50),
     rematch: {
       freeGames: Number(env.REMATCH_FREE_GAMES ?? 3),
       decay: Number(env.REMATCH_DECAY ?? 0.8),

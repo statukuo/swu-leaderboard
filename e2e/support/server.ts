@@ -3,14 +3,17 @@
  * (or E2E_DATABASE_URL), and emails kept in memory. Test-only routes under /__e2e let specs reset the
  * data, read emails and create users without going through the UI.
  */
+import path from 'node:path';
 import express from 'express';
 import { sql } from 'kysely';
+import { initCards } from '@swu/shared';
 import { createApp } from '../../apps/api/src/app.js';
 import { loadConfig } from '../../apps/api/src/config/env.js';
 import { createDatabase } from '../../apps/api/src/db/database.js';
 import { migrateToLatest } from '../../apps/api/src/db/migrate.js';
 import { createRepositories, type AppContext } from '../../apps/api/src/types/context.js';
 import { MemoryMailer } from '../../apps/api/src/services/mailer.service.js';
+import { loadCardCatalog } from '../../apps/api/src/services/cards.service.js';
 import { addToActiveSeason, ensureActiveSeason } from '../../apps/api/src/services/season.service.js';
 import { seedAdmin } from '../../apps/api/src/services/seed.service.js';
 import { hashPassword } from '../../apps/api/src/utils/password.js';
@@ -33,11 +36,13 @@ const config = {
   port,
   admin: ADMIN,
 };
+// The API checks leaders and bases against the card catalog, like the real server does at startup.
+initCards(await loadCardCatalog(path.join(config.cardsDataDir, 'cards.json')));
 const mailer = new MemoryMailer();
 const ctx: AppContext = { config, mailer, db: connection.db, ...createRepositories(connection.db) };
 
 async function reset(): Promise<void> {
-  for (const table of ['matches', 'player_ratings', 'seasons', 'users'] as const) {
+  for (const table of ['matches', 'player_ratings', 'seasons', 'users', 'meta_leaders'] as const) {
     await sql`delete from ${sql.table(table)}`.execute(connection.db);
   }
   mailer.sent.length = 0;

@@ -6,6 +6,7 @@ import {
   type RematchConfig,
 } from '@swu/shared';
 import type { Match } from '../models/match.model.js';
+import type { Season } from '../models/season.model.js';
 import type { Config } from '../config/env.js';
 import { rateGame, type GameScore } from '../utils/elo.js';
 import type { Repositories } from '../types/context.js';
@@ -16,11 +17,31 @@ const SCORE: Record<MatchOutcome, GameScore> = { player1: 1, player2: 0, draw: 0
 export interface RatingSettings {
   kFactor: number;
   familiarity: FamiliarityConfig;
+  /** Hidden rating bonus for a leader that was on the META list when the match was reported. */
+  metaLeaderBonus: number;
   rematch: RematchConfig;
 }
 
-export function ratingSettings(config: Pick<Config, 'eloKFactor' | 'familiarity' | 'rematch'>): RatingSettings {
-  return { kFactor: config.eloKFactor, familiarity: config.familiarity, rematch: config.rematch };
+export function ratingSettings(
+  config: Pick<Config, 'eloKFactor' | 'familiarity' | 'metaLeaderBonus' | 'rematch'>,
+): RatingSettings {
+  return {
+    kFactor: config.eloKFactor,
+    familiarity: config.familiarity,
+    metaLeaderBonus: config.metaLeaderBonus,
+    rematch: config.rematch,
+  };
+}
+
+/** Hidden bonus for playing a META leader. Never negative, and 0 when turned off. */
+export function metaBonus(metaLeader: boolean, settings: Pick<RatingSettings, 'metaLeaderBonus'>): number {
+  const bonus = settings.metaLeaderBonus;
+  return metaLeader && Number.isFinite(bonus) && bonus > 0 ? Math.round(bonus) : 0;
+}
+
+/** The settings for rating a game of `season`: leader familiarity is left out when the season turned it off. */
+export function settingsForSeason(settings: RatingSettings, season: Pick<Season, 'leaderFamiliarity'>): RatingSettings {
+  return season.leaderFamiliarity ? settings : { ...settings, familiarity: { ...settings.familiarity, maxBonus: 0 } };
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -34,11 +55,14 @@ export interface SideInput {
   rating: number;
   /** Confirmed games with the leader before this match. */
   leaderGames: number;
+  /** Whether the leader was on the META list when the match was reported. */
+  metaLeader: boolean;
 }
 
 /**
- * Rates one game. Each side gets a hidden bonus for experience with its leader (changes the expected result), and
- * the points are scaled down when the two players already met often in the rematch window (`rematchGames`).
+ * Rates one game. Each side gets a hidden bonus for experience with its leader and another for playing a META
+ * leader (both only change the expected result, so a META player beating a non-META one gains fewer points and an
+ * upset gains more; two META leaders cancel out), and the points are scaled down when the two players already met often in the rematch window (`rematchGames`).
  */
 export function rateMatch(
   outcome: MatchOutcome,
@@ -49,10 +73,12 @@ export function rateMatch(
 ) {
   const bonus1 = familiarityBonus(p1.leaderGames, settings.familiarity);
   const bonus2 = familiarityBonus(p2.leaderGames, settings.familiarity);
+  const meta1 = metaBonus(p1.metaLeader, settings);
+  const meta2 = metaBonus(p2.metaLeader, settings);
   const factor = rematchFactor(rematchGames, settings.rematch);
   const after = rateGame(p1.rating, p2.rating, SCORE[outcome], settings.kFactor * factor, {
-    advantageA: bonus1,
-    advantageB: bonus2,
+    advantageA: bonus1 + meta1,
+    advantageB: bonus2 + meta2,
   });
   return {
     rematchGames,
@@ -74,16 +100,17 @@ interface Line {
  * confirmed matches are applied in the order they were reported. Each match's before/after ratings and leader
  * familiarity are rewritten too, so confirming, editing or voiding any match updates every later match.
  *
- * Both adjustments start from zero every season: familiarity counts a player's confirmed games with a leader
+ * Both adjustments start from zero every season (and familiarity is skipped when the season turned it off): familiarity counts a player's confirmed games with a leader
  * earlier in this season, and rematch dampening counts earlier games between the pair in this season's window.
  *
  * Call inside a transaction; the season row is locked so two recalculations cannot interleave.
  */
-export async function recalculateSeason(seasonId: string, repos: Repositories, settings: RatingSettings): Promise<void> {
+export async function recalculateSeason(seasonId: string, repos: Repositories, baseSettings: RatingSettings): Promise<void> {
   const { seasons, ratings, matches } = repos;
   await seasons.lock(seasonId);
   const season = await seasons.findById(seasonId);
   if (!season) return;
+  const settings = settingsForSeason(baseSettings, season);
 
   const stored = new Map((await ratings.listForSeason(seasonId)).map((r) => [r.userId, r]));
   const lines = new Map<string, Line>();
@@ -114,8 +141,16 @@ export async function recalculateSeason(seasonId: string, repos: Repositories, s
     const windowStart = rematchWindowStart(match.playedAt, settings.rematch).getTime();
     const result = rateMatch(
       match.outcome,
-      { rating: p1.rating, leaderGames: gamesWith(match.player1.userId, match.player1.leaderId) },
-      { rating: p2.rating, leaderGames: gamesWith(match.player2.userId, match.player2.leaderId) },
+      {
+        rating: p1.rating,
+        leaderGames: gamesWith(match.player1.userId, match.player1.leaderId),
+        metaLeader: match.player1.metaLeader,
+      },
+      {
+        rating: p2.rating,
+        leaderGames: gamesWith(match.player2.userId, match.player2.leaderId),
+        metaLeader: match.player2.metaLeader,
+      },
       earlier.filter((t) => t >= windowStart).length,
       settings,
     );

@@ -19,6 +19,16 @@ describe('MatchList', () => {
     expect(rating).toBe('1200 → 1216 (+16)');
   });
 
+  it('marks a leader that was META when the match was reported', () => {
+    const match = makeMatch();
+    render(
+      <MatchList matches={[{ ...match, player2: { ...match.player2, metaLeader: true } }]} perspectiveUserId="u1" label="Matches" />,
+    );
+    const [, me, , them] = cells();
+    expect(me).not.toContain('META');
+    expect(them).toBe('KyloDarth Vader, Dark Lord of the SithMETA · Command Center');
+  });
+
   it('flips the match for the opponent', () => {
     render(<MatchList matches={[makeMatch()]} perspectiveUserId="u2" label="Matches" />);
     const [, me, result, them, rating] = cells();

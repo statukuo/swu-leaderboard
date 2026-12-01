@@ -12,8 +12,8 @@ function match(overrides: Partial<MatchWithNames> = {}): MatchWithNames {
     confirmedBy: null,
     rematchGames: 0,
     pointsPercent: 100,
-    player1: { userId: 'u1', leaderId: 'l1', baseId: 'b1', ratingBefore: 1200, ratingAfter: 1216, leaderGames: 0, familiarityBonus: 0 },
-    player2: { userId: 'u2', leaderId: 'l2', baseId: 'b2', ratingBefore: 1200, ratingAfter: 1184, leaderGames: 3, familiarityBonus: 16 },
+    player1: { userId: 'u1', leaderId: 'l1', baseId: 'b1', ratingBefore: 1200, ratingAfter: 1216, leaderGames: 0, familiarityBonus: 0, metaLeader: false },
+    player2: { userId: 'u2', leaderId: 'l2', baseId: 'b2', ratingBefore: 1200, ratingAfter: 1184, leaderGames: 3, familiarityBonus: 16, metaLeader: false },
     updatedAt: new Date('2026-03-01T10:00:00.000Z'),
     player1Name: 'Rey',
     player2Name: 'Kylo',
@@ -51,8 +51,9 @@ describe('match model', () => {
       ratingAfter: 1216,
       leaderGames: 0,
       familiarityBonus: 0,
+      metaLeader: false,
     });
-    expect(json.player2).toMatchObject({ leaderGames: 3, familiarityBonus: 16 });
+    expect(json.player2).toMatchObject({ leaderGames: 3, familiarityBonus: 16, metaLeader: false });
     expect(json.player2.displayName).toBe('Kylo');
     expect(json).toMatchObject({ rematchGames: 0, pointsPercent: 100 });
   });

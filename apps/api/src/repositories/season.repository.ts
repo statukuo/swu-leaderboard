@@ -6,7 +6,12 @@ import { seasonFromRow, type Season } from '../models/season.model.js';
 export class SeasonRepository {
   constructor(private readonly db: Db) {}
 
-  async create(input: { name: string; startingRating: number; startedAt?: Date }): Promise<Season> {
+  async create(input: {
+    name: string;
+    startingRating: number;
+    startedAt?: Date;
+    leaderFamiliarity?: boolean;
+  }): Promise<Season> {
     const now = new Date().toISOString();
     const row = await this.db
       .insertInto('seasons')
@@ -16,6 +21,7 @@ export class SeasonRepository {
         starting_rating: input.startingRating,
         started_at: input.startedAt?.toISOString() ?? now,
         ended_at: null,
+        leader_familiarity: input.leaderFamiliarity === false ? 0 : 1,
         created_at: now,
       })
       .returningAll()
@@ -75,6 +81,16 @@ export class SeasonRepository {
     const row = await this.db
       .updateTable('seasons')
       .set({ name: name.trim() })
+      .where('id', '=', id)
+      .returningAll()
+      .executeTakeFirstOrThrow();
+    return seasonFromRow(row);
+  }
+
+  async setLeaderFamiliarity(id: string, enabled: boolean): Promise<Season> {
+    const row = await this.db
+      .updateTable('seasons')
+      .set({ leader_familiarity: enabled ? 1 : 0 })
       .where('id', '=', id)
       .returningAll()
       .executeTakeFirstOrThrow();

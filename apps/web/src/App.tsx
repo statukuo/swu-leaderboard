@@ -10,6 +10,7 @@ import { AdminSeasonsPage } from './pages/AdminSeasonsPage';
 import { AdminMatchesPage } from './pages/AdminMatchesPage';
 import { AdminAlertsPage } from './pages/AdminAlertsPage';
 import { AdminCardsPage } from './pages/AdminCardsPage';
+import { AdminMetaPage } from './pages/AdminMetaPage';
 import { MatchesPage } from './pages/MatchesPage';
 import { HomePage } from './pages/HomePage';
 import { LandingPage } from './pages/LandingPage';
@@ -67,6 +68,14 @@ export function App() {
           element={
             <RequireAuth role="admin">
               <AdminAlertsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="admin/meta"
+          element={
+            <RequireAuth role="admin">
+              <AdminMetaPage />
             </RequireAuth>
           }
         />

@@ -1,0 +1,38 @@
+@import '../styles/variables.less';
+
+.meta-leaders {
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: @space * 2;
+    margin: (@space * 2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: @space / 2;
+    min-width: 0;
+
+    img {
+      width: 100%;
+      height: auto;
+      border-radius: 4px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .muted {
+      font-size: 0.85rem;
+    }
+  }
+
+  &__actions {
+    margin-top: auto;
+  }
+}

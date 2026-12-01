@@ -22,6 +22,7 @@ describe('loadConfig', () => {
       leaderboardMinGames: 3,
       eloKFactor: 32,
       familiarity: { maxBonus: 60, scaleGames: 10 },
+      metaLeaderBonus: 50,
       rematch: { freeGames: 3, decay: 0.8, minFactor: 0.2, windowDays: 7 },
       matchAutoConfirmHours: 24,
       alerts: {
@@ -50,6 +51,7 @@ describe('loadConfig', () => {
       MATCH_AUTO_CONFIRM_HOURS: '48',
       FAMILIARITY_MAX_BONUS: '40',
       FAMILIARITY_SCALE_GAMES: '5',
+      META_LEADER_BONUS: '25',
       REMATCH_FREE_GAMES: '2',
       REMATCH_DECAY: '0.5',
       REMATCH_MIN_FACTOR: '0.1',
@@ -70,6 +72,7 @@ describe('loadConfig', () => {
     expect(config.leaderboardMinGames).toBe(5);
     expect(config.matchAutoConfirmHours).toBe(48);
     expect(config.familiarity).toEqual({ maxBonus: 40, scaleGames: 5 });
+    expect(config.metaLeaderBonus).toBe(25);
     expect(config.rematch).toEqual({ freeGames: 2, decay: 0.5, minFactor: 0.1, windowDays: 3 });
     expect(config.alerts).toEqual({
       reportBurst: { count: 10, hours: 2 },

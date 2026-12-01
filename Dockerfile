@@ -25,6 +25,7 @@ RUN npm pkg delete scripts.postinstall && \
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/apps/web/dist apps/web/dist
 COPY apps/api/data apps/api/data
+RUN chown -R node:node apps/api/data
 USER node
 EXPOSE 3000
 CMD ["node", "apps/api/dist/server.js"]

@@ -117,4 +117,9 @@ describe('cardSearchText', () => {
     expect(text).toBe(text.toLowerCase());
     expect(text.normalize('NFKD')).not.toMatch(/[̀-ͯ]/);
   });
+
+  it("includes a base's location", () => {
+    expect(findBase('echo-base')?.location).toBe('Hoth');
+    expect(cardSearchText(findBase('echo-base')!)).toContain('hoth');
+  });
 });

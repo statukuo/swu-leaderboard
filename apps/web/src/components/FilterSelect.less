@@ -1,0 +1,91 @@
+@import '../styles/variables.less';
+
+// Label and button match the global .form label and select styles.
+.filter-select {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: @space / 2;
+
+  &__label {
+    .display-text(600, 0.08em);
+    font-size: 0.8rem;
+    color: @color-muted;
+  }
+
+  &__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: @space;
+    padding: (@space * 1.25) @space * 1.5;
+    border: 1px solid @color-border-strong;
+    border-radius: 2px;
+    background: fade(@color-bg, 70%);
+    color: @color-text;
+    font-family: @font-body;
+    font-size: 1rem;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s;
+
+    &:hover {
+      border-color: lighten(@color-border-strong, 10%);
+    }
+    &:focus-visible {
+      .focus-ring();
+      border-color: @color-primary;
+    }
+  }
+
+  &__chevron {
+    color: @color-muted;
+  }
+
+  &__content {
+    display: flex;
+    align-items: center;
+    gap: @space;
+  }
+
+  // Keeps option text lined up when an option has no icon.
+  &__no-icon {
+    width: 20px;
+    flex-shrink: 0;
+  }
+
+  &__list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    margin: 0;
+    padding: 0;
+    max-height: 320px;
+    overflow-y: auto;
+    list-style: none;
+    background: @color-surface-2;
+    border: 1px solid @color-border-strong;
+    border-radius: 2px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: @space;
+    padding: @space @space * 1.5;
+    color: @color-text;
+    cursor: pointer;
+
+    &--active {
+      background: @color-surface-3;
+    }
+  }
+
+  &__check {
+    color: @color-primary;
+  }
+}

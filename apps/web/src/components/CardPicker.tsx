@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { BASES, LEADERS, cardSearchText, type Base, type CardLocale, type CardUsage, type Leader } from '@swu/shared';
+import { ASPECTS, BASES, LEADERS, cardSearchText, type Base, type CardLocale, type CardUsage, type Leader } from '@swu/shared';
 import { useCardLocale } from '../hooks/useCardLocale';
+import { AllAspectsIcon, AspectIcon } from './AspectIcon';
+import { FilterSelect, type FilterOption } from './FilterSelect';
 import './CardPicker.less';
 
 interface Props {
@@ -14,9 +16,44 @@ interface Props {
 
 type Card = Leader | Base;
 
+/** Aspect filter value for bases without an aspect (e.g. Lake Country). */
+const NO_ASPECT = '__none__';
+
 function cardName(card: Card, locale: CardLocale): { name: string; detail: string } {
   if ('subtitle' in card) return { name: card.name[locale], detail: card.subtitle[locale] };
-  return { name: card.name[locale], detail: `${card.set.code} · ${card.hp ?? '?'} HP · ${card.aspects.join(', ')}` };
+  const location = card.location ? `${card.location} · ` : '';
+  return { name: card.name[locale], detail: `${location}${card.set.code} · ${card.hp ?? '?'} HP · ${card.aspects.join(', ')}` };
+}
+
+function matchesAspect(card: Card, aspect: string): boolean {
+  if (!aspect) return true;
+  return aspect === NO_ASPECT ? card.aspects.length === 0 : card.aspects.includes(aspect);
+}
+
+function matchesLocation(card: Card, location: string): boolean {
+  return !location || ('location' in card && card.location === location);
+}
+
+/**
+ * Aspect and location choices for the filters, from the cards in the catalog. Only aspects that appear are
+ * listed (all six for leaders, four for bases); location only exists for bases.
+ */
+function filterOptions(cards: readonly Card[]) {
+  const present = new Set(cards.flatMap((c) => c.aspects));
+  const aspects = [...ASPECTS.filter((a) => present.has(a)), ...[...present].filter((a) => !(ASPECTS as readonly string[]).includes(a)).sort()];
+  const aspectOptions: FilterOption[] = [
+    { value: '', label: 'All aspects', icon: <AllAspectsIcon /> },
+    ...aspects.map((a) => ({ value: a, label: a, icon: <AspectIcon aspect={a} /> })),
+    ...(cards.some((c) => c.aspects.length === 0) ? [{ value: NO_ASPECT, label: 'No aspect' }] : []),
+  ];
+  const locations = [...new Set(cards.flatMap((c) => ('location' in c && c.location ? [c.location] : [])))].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  const locationOptions: FilterOption[] = [
+    { value: '', label: 'All locations' },
+    ...locations.map((l) => ({ value: l, label: l })),
+  ];
+  return { aspectOptions, locationOptions: locations.length > 0 ? locationOptions : null };
 }
 
 function normalize(value: string): string {
@@ -35,15 +72,18 @@ function CardImage({ card }: { card: Card }) {
 }
 
 /**
- * Pick a leader or base in a popup: search by name (English or Spanish, subtitle, set or aspect) or click the
- * card image. Uses a native modal <dialog>, which keeps focus inside, closes on Escape and returns focus to the
- * button that opened it.
+ * Pick a leader or base in a popup: search by name (English or Spanish, subtitle, set, aspect or base location)
+ * or click the card image. Cards can also be filtered by aspect, and bases by location. Uses a native modal
+ * <dialog>, which keeps focus inside, closes on Escape and returns focus to the button that opened it.
  */
 export function CardPicker({ kind, label, value, onChange, usage }: Props) {
   const locale = useCardLocale();
   const cards: readonly Card[] = kind === 'leader' ? LEADERS : BASES;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [aspect, setAspect] = useState('');
+  const [location, setLocation] = useState('');
+  const filters = useMemo(() => filterOptions(cards), [cards]);
   const searchRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -52,18 +92,33 @@ export function CardPicker({ kind, label, value, onChange, usage }: Props) {
   const selected = cards.find((c) => c.id === value);
   const games = useMemo(() => new Map((usage ?? []).map((u, rank) => [u.id, { games: u.games, rank }])), [usage]);
   const rankOf = useCallback((card: Card) => games.get(card.id)?.rank ?? Number.MAX_SAFE_INTEGER, [games]);
-  // Played cards first, in usage order; the rest keep the catalog order (Array.sort is stable).
+  // The catalog lists sets in release order, so a set's first position there tells how new it is.
+  const setAge = useMemo(() => {
+    const order = new Map<string, number>();
+    cards.forEach((card, i) => {
+      if (!order.has(card.set.code)) order.set(card.set.code, i);
+    });
+    return order;
+  }, [cards]);
+  // Played cards first, in usage order. Then leaders go newest set first; bases keep the catalog order.
+  // Array.sort is stable, so cards of one set keep their card number order.
   const index = useMemo(
     () =>
       cards
         .map((card) => ({ card, text: cardSearchText(card) }))
-        .sort((a, b) => rankOf(a.card) - rankOf(b.card)),
-    [cards, rankOf],
+        .sort(
+          (a, b) =>
+            rankOf(a.card) - rankOf(b.card) ||
+            (kind === 'leader' ? setAge.get(b.card.set.code)! - setAge.get(a.card.set.code)! : 0),
+        ),
+    [cards, rankOf, kind, setAge],
   );
   const matches = useMemo(() => {
     const words = normalize(query).split(/\s+/).filter(Boolean);
-    return index.filter(({ text }) => words.every((w) => text.includes(w))).map(({ card }) => card);
-  }, [index, query]);
+    return index
+      .filter(({ card, text }) => matchesAspect(card, aspect) && matchesLocation(card, location) && words.every((w) => text.includes(w)))
+      .map(({ card }) => card);
+  }, [index, query, aspect, location]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -81,6 +136,8 @@ export function CardPicker({ kind, label, value, onChange, usage }: Props) {
   function close() {
     setOpen(false);
     setQuery('');
+    setAspect('');
+    setLocation('');
   }
 
   function choose(card: Card) {
@@ -160,6 +217,12 @@ export function CardPicker({ kind, label, value, onChange, usage }: Props) {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleSearchKey}
           />
+          <div className="card-picker__filters">
+            <FilterSelect label="Aspect" value={aspect} options={filters.aspectOptions} onChange={setAspect} />
+            {filters.locationOptions && (
+              <FilterSelect label="Location" value={location} options={filters.locationOptions} onChange={setLocation} />
+            )}
+          </div>
           <span className="card-picker__count" aria-live="polite">
             {matches.length} {matches.length === 1 ? noun : `${noun}s`}
           </span>

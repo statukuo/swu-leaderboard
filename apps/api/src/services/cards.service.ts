@@ -1,6 +1,7 @@
 /**
  * Fetches the card catalog from the official Star Wars: Unlimited API, updates cards.json in place,
  * and downloads any new card images (skips images that already exist on disk).
+ * Base locations ("Tatooine", "Hoth"…) come from swu-db.com, because the official API leaves them out.
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -13,6 +14,8 @@ const IMAGE_MAX_SIDE = 300;
 const IMAGE_CONCURRENCY = 4;
 const PAGE_SIZE = 100;
 const USER_AGENT = 'swu-leaderboard admin sync';
+const LOCATIONS_API = 'https://api.swu-db.com/cards/search?q=type:base';
+const LOCATION_MAX_LENGTH = 60;
 
 // --- Strapi API shapes ---
 
@@ -115,6 +118,37 @@ async function fetchCards(kind: Kind): Promise<Page['data']> {
   );
 }
 
+// --- Base locations (swu-db.com) ---
+
+interface SwuDbCard {
+  cid?: unknown;
+  Type?: unknown;
+  Subtitle?: unknown;
+}
+
+/** Card uid → location, e.g. "2055904747" → "Hoth". Untrusted third-party data, so only short plain strings are kept. */
+async function fetchBaseLocations(): Promise<Map<string, string>> {
+  const result = await fetchJson<{ data?: unknown }>(LOCATIONS_API);
+  if (!Array.isArray(result.data)) throw new Error(`GET ${LOCATIONS_API}: unexpected response`);
+  const locations = new Map<string, string>();
+  for (const card of result.data as SwuDbCard[]) {
+    if (card.Type !== 'Base' || typeof card.cid !== 'string' || typeof card.Subtitle !== 'string') continue;
+    const location = clean(card.Subtitle);
+    if (location && location.length <= LOCATION_MAX_LENGTH && !locations.has(card.cid)) locations.set(card.cid, location);
+  }
+  return locations;
+}
+
+/** Locations already in cards.json, used when swu-db.com is down so a sync does not wipe them. */
+async function previousBaseLocations(cardsJsonPath: string): Promise<Map<string, string>> {
+  try {
+    const catalog = JSON.parse(await fs.readFile(cardsJsonPath, 'utf-8')) as CardCatalog;
+    return new Map(catalog.bases.flatMap((b) => (b.location ? [[b.uid, b.location] as const] : [])));
+  } catch {
+    return new Map();
+  }
+}
+
 // --- Image helpers ---
 
 interface ImageJob {
@@ -182,7 +216,7 @@ function buildLeader(card: CardAttributes, id: string): LeaderData {
   };
 }
 
-function buildBase(card: CardAttributes, id: string): BaseData {
+function buildBase(card: CardAttributes, id: string, location: string | null): BaseData {
   const es = spanish(card);
   const expansion = card.expansion.data?.attributes ?? { code: '?', name: 'Unknown' };
   const frontUrl = card.artFront.data?.attributes.url ?? null;
@@ -196,6 +230,7 @@ function buildBase(card: CardAttributes, id: string): BaseData {
     hp: card.hp,
     image: frontUrl ? `/cards/bases/${id}.webp` : '',
     text: localized(card.text, es?.text),
+    location,
   };
 }
 
@@ -207,6 +242,8 @@ export interface CardCatalogInfo {
 
 export interface CardSyncResult extends CardCatalogInfo {
   imagesFailed: string[];
+  /** Why base locations could not be fetched (the ones already in cards.json were kept), or null. */
+  locationsFailed: string | null;
 }
 
 /**
@@ -215,7 +252,13 @@ export interface CardSyncResult extends CardCatalogInfo {
  * Images that already exist on disk are skipped.
  */
 export async function syncCardCatalog(cardsJsonPath: string, imageDir: string): Promise<CardSyncResult> {
-  const [rawLeaders, rawBases] = await Promise.all([fetchCards('Leader'), fetchCards('Base')]);
+  const [rawLeaders, rawBases, fetchedLocations] = await Promise.all([
+    fetchCards('Leader'),
+    fetchCards('Base'),
+    fetchBaseLocations().catch((err: unknown) => err as Error),
+  ]);
+  const locationsFailed = fetchedLocations instanceof Error ? fetchedLocations.message : null;
+  const locations = fetchedLocations instanceof Error ? await previousBaseLocations(cardsJsonPath) : fetchedLocations;
 
   const taken = new Set<string>();
   const imageJobs: ImageJob[] = [];
@@ -235,7 +278,7 @@ export async function syncCardCatalog(cardsJsonPath: string, imageDir: string): 
     const id = uniqueId(slug(attributes.title), expansion, taken);
     const frontUrl = cdnUrl(attributes.artFront);
     if (frontUrl) imageJobs.push({ url: frontUrl, file: path.join(imageDir, 'bases', `${id}.webp`) });
-    return buildBase(attributes, id);
+    return buildBase(attributes, id, locations.get(attributes.cardUid) ?? null);
   });
 
   const updatedAt = new Date().toISOString();
@@ -247,7 +290,7 @@ export async function syncCardCatalog(cardsJsonPath: string, imageDir: string): 
 
   const imagesFailed = await runPool(imageJobs);
 
-  return { leaderCount: leaders.length, baseCount: bases.length, updatedAt, imagesFailed };
+  return { leaderCount: leaders.length, baseCount: bases.length, updatedAt, imagesFailed, locationsFailed };
 }
 
 /** Read catalog metadata from cards.json without re-fetching. */

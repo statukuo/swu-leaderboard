@@ -27,6 +27,9 @@ const PAGE_SIZE = 100;
 const IMAGE_MAX_SIDE = 300;
 const CONCURRENCY = 4;
 const USER_AGENT = 'swu-leaderboard card sync (manual script)';
+/** The official API leaves out base locations ("Tatooine", "Hoth"…); swu-db.com has them, keyed by card uid. */
+const LOCATIONS_API = 'https://api.swu-db.com/cards/search?q=type:base';
+const LOCATION_MAX_LENGTH = 60;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_FILE = path.join(root, 'apps/api/data/cards.json');
@@ -94,7 +97,7 @@ interface LeaderRecord extends CardRecord {
   epicAction: Localized | null;
   imageBack: string | null;
 }
-type BaseRecord = CardRecord & { text: Localized | null };
+type BaseRecord = CardRecord & { text: Localized | null; location: string | null };
 
 type Kind = 'Leader' | 'Base';
 
@@ -195,6 +198,35 @@ async function runPool<T>(items: T[], worker: (item: T) => Promise<void>): Promi
   );
 }
 
+interface SwuDbCard {
+  cid?: unknown;
+  Type?: unknown;
+  Subtitle?: unknown;
+}
+
+/** Card uid → location. Untrusted third-party data, so only short plain strings are kept. */
+async function fetchBaseLocations(): Promise<Map<string, string>> {
+  const result = await fetchJson<{ data?: unknown }>(LOCATIONS_API);
+  if (!Array.isArray(result.data)) throw new Error(`GET ${LOCATIONS_API}: unexpected response`);
+  const locations = new Map<string, string>();
+  for (const card of result.data as SwuDbCard[]) {
+    if (card.Type !== 'Base' || typeof card.cid !== 'string' || typeof card.Subtitle !== 'string') continue;
+    const location = clean(card.Subtitle);
+    if (location && location.length <= LOCATION_MAX_LENGTH && !locations.has(card.cid)) locations.set(card.cid, location);
+  }
+  return locations;
+}
+
+/** Locations already in cards.json, used when swu-db.com is down so a run does not wipe them. */
+async function previousBaseLocations(): Promise<Map<string, string>> {
+  try {
+    const data = JSON.parse(await fs.readFile(DATA_FILE, 'utf-8')) as { bases: { uid: string; location?: string | null }[] };
+    return new Map(data.bases.flatMap((b) => (b.location ? [[b.uid, b.location] as const] : [])));
+  } catch {
+    return new Map();
+  }
+}
+
 function spanish(card: CardAttributes): LocalizedAttributes | undefined {
   return card.localizations.data.find((l) => l.attributes.locale === 'es')?.attributes;
 }
@@ -207,7 +239,11 @@ function uniqueId(base: string, setCode: string, taken: Set<string>): string {
   return id;
 }
 
-function buildRecords(raw: { leaders: Page['data']; bases: Page['data'] }, images: ImageJob[]) {
+function buildRecords(
+  raw: { leaders: Page['data']; bases: Page['data'] },
+  locations: Map<string, string>,
+  images: ImageJob[],
+) {
   const taken = new Set<string>();
 
   const common = (card: CardAttributes, id: string, folder: string): CardRecord => {
@@ -248,7 +284,11 @@ function buildRecords(raw: { leaders: Page['data']; bases: Page['data'] }, image
     const es = spanish(card);
     const expansion = card.expansion.data?.attributes.code ?? '';
     const id = uniqueId(slug(card.title), expansion, taken);
-    return { ...common(card, id, 'bases'), text: localized(card.text, es?.text) };
+    return {
+      ...common(card, id, 'bases'),
+      text: localized(card.text, es?.text),
+      location: locations.get(card.cardUid) ?? null,
+    };
   });
 
   return { leaders, bases };
@@ -261,8 +301,15 @@ async function writeData(leaders: LeaderRecord[], bases: BaseRecord[]): Promise<
 async function main(): Promise<void> {
   console.log('Fetching cards from the official card database…');
   const raw = { leaders: await fetchCards('Leader'), bases: await fetchCards('Base') };
+  let locations: Map<string, string>;
+  try {
+    locations = await fetchBaseLocations();
+  } catch (err) {
+    console.warn(`Base locations not updated, keeping the previous ones: ${(err as Error).message}`);
+    locations = await previousBaseLocations();
+  }
   const images: ImageJob[] = [];
-  const { leaders, bases } = buildRecords(raw, images);
+  const { leaders, bases } = buildRecords(raw, locations, images);
   await writeData(leaders, bases);
   console.log(`Wrote ${leaders.length} leaders and ${bases.length} bases to ${path.relative(root, DATA_FILE)}`);
 

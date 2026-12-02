@@ -22,8 +22,12 @@ export function AdminCardsPage() {
     try {
       const result = await api.syncCardCatalog();
       setStatus({ exists: true, leaderCount: result.leaderCount, baseCount: result.baseCount, updatedAt: result.updatedAt });
-      if (result.imagesFailed.length > 0) {
-        setError(`Sync done, but ${result.imagesFailed.length} image(s) failed to download. Check server logs.`);
+      const problems = [
+        result.imagesFailed.length > 0 && `${result.imagesFailed.length} image(s) failed to download`,
+        result.locationsFailed && 'base locations could not be fetched from swu-db.com (kept the previous ones)',
+      ].filter(Boolean);
+      if (problems.length > 0) {
+        setError(`Sync done, but ${problems.join(' and ')}. Check server logs.`);
       } else {
         setNotice(`Synced: ${result.leaderCount} leaders, ${result.baseCount} bases.`);
       }

@@ -1,0 +1,15 @@
+<!-- "All aspects" icon drawn for this site: the four main aspect colours in the official badge style. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 152">
+  <polygon points="75,6 142,26 142,132 75,152 8,132 8,26" fill="#000"/>
+  <polygon points="75,2 142,22 142,128 75,148 8,128 8,22" fill="#413314"/>
+  <clipPath id="all-aspects-clip"><polygon points="75,12 133,29 133,121 75,138 17,121 17,29"/></clipPath>
+  <g clip-path="url(#all-aspects-clip)">
+    <rect x="0" y="0" width="75" height="75" fill="#6594cd"/>
+    <rect x="75" y="0" width="75" height="75" fill="#41ad49"/>
+    <rect x="0" y="75" width="75" height="75" fill="#d2232a"/>
+    <rect x="75" y="75" width="75" height="75" fill="#fdb934"/>
+    <path d="M75 0V150M0 75H150" stroke="#413314" stroke-width="7"/>
+  </g>
+  <circle cx="75" cy="75" r="22" fill="#fff" stroke="#413314" stroke-width="7"/>
+  <circle cx="75" cy="75" r="7" fill="#413314"/>
+</svg>

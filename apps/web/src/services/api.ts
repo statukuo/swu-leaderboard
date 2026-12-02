@@ -105,7 +105,7 @@ export const api = {
   getCardCatalogStatus: () =>
     request<{ exists: boolean; leaderCount: number; baseCount: number; updatedAt: string }>('GET', '/admin/cards/status'),
   syncCardCatalog: () =>
-    request<{ leaderCount: number; baseCount: number; updatedAt: string; imagesFailed: string[] }>(
+    request<{ leaderCount: number; baseCount: number; updatedAt: string; imagesFailed: string[]; locationsFailed: string | null }>(
       'POST',
       '/admin/cards/sync',
     ),

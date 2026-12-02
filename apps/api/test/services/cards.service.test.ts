@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BASE_IDS, LEADER_IDS, findBase, findLeader, isValidLeaderId, type CardCatalog } from '@swu/shared';
+import { BASE_IDS, LEADER_IDS, cardSearchText, findBase, findLeader, isValidLeaderId, type CardCatalog } from '@swu/shared';
 import { getCardCatalogStatus, loadCardCatalog, syncCardCatalog } from '../../src/services/cards.service.js';
 import { restoreTestCatalog } from '../support/cards.js';
 
@@ -84,16 +84,21 @@ function json(body: unknown, status = 200): Response {
 let png: Buffer;
 
 /**
- * Stubs fetch: card-list requests are answered per type (Leader/Base) and page; image requests get a PNG
- * unless the URL is in `failImages`.
+ * Stubs fetch: card-list requests are answered per type (Leader/Base) and page; swu-db.com answers with
+ * `locations` (or `locationsStatus`); image requests get a PNG unless the URL is in `failImages`.
  */
 function stubApi(
   pages: { Leader: unknown[][]; Base: unknown[][] },
-  options: { failImages?: string[]; listStatus?: number[] } = {},
+  options: { failImages?: string[]; listStatus?: number[]; locations?: unknown[]; locationsStatus?: number } = {},
 ) {
   const listStatus = [...(options.listStatus ?? [])];
   const fetchMock = vi.fn(async (input: string | URL | Request) => {
     const url = new URL(String(input));
+    if (url.hostname === 'api.swu-db.com') {
+      if (options.locationsStatus) return new Response('nope', { status: options.locationsStatus, statusText: 'Error' });
+      const data = options.locations ?? [];
+      return json({ total_cards: data.length, data });
+    }
     if (url.hostname === 'admin.starwarsunlimited.com') {
       const status = listStatus.shift();
       if (status && status !== 200) return new Response('nope', { status, statusText: 'Error' });
@@ -180,6 +185,7 @@ describe('cards service', () => {
         hp: 30,
         image: '/cards/bases/echo-base.webp',
         text: null,
+        location: null,
       });
 
       // The live catalog now matches the sync.
@@ -261,7 +267,7 @@ describe('cards service', () => {
 
       expect(findLeader('nameless')).toMatchObject({ image: '', imageBack: null, subtitle: { en: '', es: '' } });
       expect(findBase('plain')?.image).toBe('');
-      expect(fetchMock.mock.calls.every(([u]) => new URL(String(u)).hostname === 'admin.starwarsunlimited.com')).toBe(true);
+      expect(fetchMock.mock.calls.some(([u]) => new URL(String(u)).hostname === new URL(CDN).hostname)).toBe(false);
     });
 
     it('never downloads images from hosts other than the official CDN', async () => {
@@ -314,16 +320,72 @@ describe('cards service', () => {
       const result = await sync;
 
       expect(result.leaderCount).toBe(1);
-      expect(fetchMock).toHaveBeenCalledTimes(4);
+      // 2 failed + 2 retried card-list calls, plus 1 swu-db.com call.
+      expect(fetchMock).toHaveBeenCalledTimes(5);
     });
 
     it('gives up on client errors without touching cards.json or the live catalog', async () => {
       const fetchMock = stubApi({ Leader: [[]], Base: [[]] }, { listStatus: [404, 404] });
 
       await expect(syncCardCatalog(cardsJson, imageDir)).rejects.toThrow(/failed: 404 Error/);
-      expect(fetchMock).toHaveBeenCalledTimes(2);
+      // Leader and Base card lists, plus the swu-db.com call that runs alongside them.
+      expect(fetchMock).toHaveBeenCalledTimes(3);
       expect(fs.existsSync(cardsJson)).toBe(false);
       expect(isValidLeaderId('luke-skywalker-faithful-friend')).toBe(true);
+    });
+  });
+
+  describe('base locations', () => {
+    const echo = { title: 'Echo Base', number: 22 };
+    const echoUid = 'uid-Echo Base-22';
+
+    it('stores the location from swu-db.com, matched by card uid, and makes it searchable', async () => {
+      const fetchMock = stubApi(
+        { Leader: [[]], Base: [[apiCard(echo), apiCard({ title: 'Plain' })]] },
+        { locations: [{ cid: echoUid, Type: 'Base', Subtitle: '  Hoth ' }] },
+      );
+      const result = await syncCardCatalog(cardsJson, imageDir);
+
+      expect(result.locationsFailed).toBeNull();
+      expect(findBase('echo-base')?.location).toBe('Hoth');
+      expect(findBase('plain')?.location).toBeNull();
+      expect(cardSearchText(findBase('echo-base')!)).toContain('hoth');
+      const swuDb = fetchMock.mock.calls.map(([u]) => new URL(String(u))).find((u) => u.hostname === 'api.swu-db.com');
+      expect(swuDb?.searchParams.get('q')).toBe('type:base');
+    });
+
+    it('ignores entries that are not bases, have no plain string location, or are suspiciously long', async () => {
+      stubApi(
+        { Leader: [[]], Base: [[apiCard(echo), apiCard({ title: 'B', number: 2 }), apiCard({ title: 'C', number: 3 })]] },
+        {
+          locations: [
+            { cid: echoUid, Type: 'Leader', Subtitle: 'Hoth' },
+            { cid: 'uid-B-2', Type: 'Base', Subtitle: { evil: true } },
+            { cid: 'uid-C-3', Type: 'Base', Subtitle: 'x'.repeat(61) },
+          ],
+        },
+      );
+      await syncCardCatalog(cardsJson, imageDir);
+      expect([findBase('echo-base'), findBase('b'), findBase('c')].map((b) => b?.location)).toEqual([null, null, null]);
+    });
+
+    it('keeps the previous locations and reports why when swu-db.com fails', async () => {
+      fs.mkdirSync(path.dirname(cardsJson), { recursive: true });
+      fs.writeFileSync(cardsJson, JSON.stringify({ leaders: [], bases: [{ id: 'echo-base', uid: echoUid, location: 'Hoth' }] }));
+      stubApi({ Leader: [[]], Base: [[apiCard(echo), apiCard({ title: 'New Base' })]] }, { locationsStatus: 404 });
+
+      const result = await syncCardCatalog(cardsJson, imageDir);
+      expect(result.locationsFailed).toMatch(/api\.swu-db\.com.* failed: 404/);
+      expect(findBase('echo-base')?.location).toBe('Hoth');
+      expect(findBase('new-base')?.location).toBeNull();
+    });
+
+    it('does not fail the sync when swu-db.com fails and there is no previous cards.json', async () => {
+      stubApi({ Leader: [[]], Base: [[apiCard(echo)]] }, { locationsStatus: 404 });
+      const result = await syncCardCatalog(cardsJson, imageDir);
+      expect(result.baseCount).toBe(1);
+      expect(result.locationsFailed).not.toBeNull();
+      expect(findBase('echo-base')?.location).toBeNull();
     });
   });
 

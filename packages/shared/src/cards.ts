@@ -38,6 +38,11 @@ export interface LeaderData extends CardData {
 
 export interface BaseData extends CardData {
   text: LocalizedText | null;
+  /**
+   * Planet or place printed under the base name, e.g. "Tatooine". It comes from swu-db.com, since the official
+   * API leaves it out. Null when unknown; missing in catalogs synced before the field existed.
+   */
+  location?: string | null;
 }
 
 export type Leader = LeaderData;
@@ -120,6 +125,7 @@ export function baseLabel(id: string, locale: CardLocale = 'en'): string {
 export function cardSearchText(card: Leader | Base): string {
   const parts = [card.name.en, card.name.es, card.set.code, card.set.name, ...card.aspects];
   if ('subtitle' in card) parts.push(card.subtitle.en, card.subtitle.es);
+  else if (card.location) parts.push(card.location);
   return parts
     .join(' ')
     .normalize('NFKD')

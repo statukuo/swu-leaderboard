@@ -6674,7 +6674,8 @@
       "text": {
         "en": "Epic Action: Give a Shield token to a non-leader unit.",
         "es": "Acción épica: Dale una ficha de Escudo a una unidad que no sea líder."
-      }
+      },
+      "location": "Scarif"
     },
     {
       "id": "capital-city",
@@ -6693,7 +6694,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/capital-city.webp",
-      "text": null
+      "text": null,
+      "location": "Lothal"
     },
     {
       "id": "dagobah-swamp",
@@ -6712,7 +6714,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/dagobah-swamp.webp",
-      "text": null
+      "text": null,
+      "location": "Dagobah"
     },
     {
       "id": "energy-conversion-lab",
@@ -6734,7 +6737,8 @@
       "text": {
         "en": "Epic Action: Play a unit that costs 6 resources or less from your hand. Give it AMBUSH for this phase.",
         "es": "Acción épica: Juega desde tu mano una unidad que cueste 6 o menos. Dale Emboscada para esta fase."
-      }
+      },
+      "location": "Eadu"
     },
     {
       "id": "command-center",
@@ -6753,7 +6757,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/command-center.webp",
-      "text": null
+      "text": null,
+      "location": "Death Star"
     },
     {
       "id": "echo-base",
@@ -6772,7 +6777,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/echo-base.webp",
-      "text": null
+      "text": null,
+      "location": "Hoth"
     },
     {
       "id": "tarkintown",
@@ -6794,7 +6800,8 @@
       "text": {
         "en": "Epic Action: Deal 3 damage to a damaged non-leader unit.",
         "es": "Acción épica: Inflige 3 de daño a una unidad dañada que no sea líder."
-      }
+      },
+      "location": "Lothal"
     },
     {
       "id": "catacombs-of-cadera",
@@ -6813,7 +6820,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/catacombs-of-cadera.webp",
-      "text": null
+      "text": null,
+      "location": "Jedha"
     },
     {
       "id": "kestro-city",
@@ -6832,7 +6840,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/kestro-city.webp",
-      "text": null
+      "text": null,
+      "location": "Vardos"
     },
     {
       "id": "jedha-city",
@@ -6854,7 +6863,8 @@
       "text": {
         "en": "Epic Action: Give a non-leader unit -4/-0 for this phase.",
         "es": "Acción épica: Dale –4/–0 a una unidad que no sea líder para esta fase."
-      }
+      },
+      "location": "Jedha"
     },
     {
       "id": "administrators-tower",
@@ -6873,7 +6883,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/administrators-tower.webp",
-      "text": null
+      "text": null,
+      "location": "Cloud City"
     },
     {
       "id": "chopper-base",
@@ -6892,7 +6903,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/chopper-base.webp",
-      "text": null
+      "text": null,
+      "location": "Atollon"
     },
     {
       "id": "remnant-science-facility",
@@ -6911,7 +6923,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/remnant-science-facility.webp",
-      "text": null
+      "text": null,
+      "location": "Nevarro"
     },
     {
       "id": "remote-village",
@@ -6930,7 +6943,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/remote-village.webp",
-      "text": null
+      "text": null,
+      "location": "Sorgan"
     },
     {
       "id": "maz-kanatas-castle",
@@ -6949,7 +6963,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/maz-kanatas-castle.webp",
-      "text": null
+      "text": null,
+      "location": "Takodana"
     },
     {
       "id": "nevarro-city",
@@ -6968,7 +6983,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/nevarro-city.webp",
-      "text": null
+      "text": null,
+      "location": "Nevarro"
     },
     {
       "id": "death-watch-hideout",
@@ -6987,7 +7003,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/death-watch-hideout.webp",
-      "text": null
+      "text": null,
+      "location": "Concordia"
     },
     {
       "id": "spice-mines",
@@ -7006,7 +7023,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/spice-mines.webp",
-      "text": null
+      "text": null,
+      "location": "Kessel"
     },
     {
       "id": "coronet-city",
@@ -7025,7 +7043,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/coronet-city.webp",
-      "text": null
+      "text": null,
+      "location": "Corellia"
     },
     {
       "id": "jabbas-palace",
@@ -7044,7 +7063,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/jabbas-palace.webp",
-      "text": null
+      "text": null,
+      "location": "Tatooine"
     },
     {
       "id": "pau-city",
@@ -7066,7 +7086,8 @@
       "text": {
         "en": "Each leader unit you control gets +0/+1.",
         "es": "Cada unidad líder que controles recibe +0/+1."
-      }
+      },
+      "location": "Utapau"
     },
     {
       "id": "sundari",
@@ -7085,7 +7106,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/sundari.webp",
-      "text": null
+      "text": null,
+      "location": "Mandalore"
     },
     {
       "id": "the-crystal-city",
@@ -7104,7 +7126,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/the-crystal-city.webp",
-      "text": null
+      "text": null,
+      "location": "Christophsis"
     },
     {
       "id": "droid-manufactory",
@@ -7126,7 +7149,8 @@
       "text": {
         "en": "When you deploy a leader: Create 2 Battle Droid tokens.",
         "es": "Cuando despliegues un líder: Crea 2 fichas de Droide de combate."
-      }
+      },
+      "location": "Geonosis"
     },
     {
       "id": "lair-of-grievous",
@@ -7145,7 +7169,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/lair-of-grievous.webp",
-      "text": null
+      "text": null,
+      "location": "Vassek"
     },
     {
       "id": "tipoca-city",
@@ -7164,7 +7189,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/tipoca-city.webp",
-      "text": null
+      "text": null,
+      "location": "Kamino"
     },
     {
       "id": "shadow-collective-camp",
@@ -7186,7 +7212,8 @@
       "text": {
         "en": "When you deploy a leader: Draw a card.",
         "es": "Cuando despliegues un líder: Roba una carta."
-      }
+      },
+      "location": "Zanbar"
     },
     {
       "id": "kcm-mining-facility",
@@ -7205,7 +7232,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/kcm-mining-facility.webp",
-      "text": null
+      "text": null,
+      "location": "Mustafar"
     },
     {
       "id": "the-nest",
@@ -7224,7 +7252,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/the-nest.webp",
-      "text": null
+      "text": null,
+      "location": "Onderon"
     },
     {
       "id": "petranaki-arena",
@@ -7246,7 +7275,8 @@
       "text": {
         "en": "Each leader unit you control gets +1/+0.",
         "es": "Cada unidad líder que controles recibe +1/+0."
-      }
+      },
+      "location": "Geonosis"
     },
     {
       "id": "level-1313",
@@ -7265,7 +7295,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/level-1313.webp",
-      "text": null
+      "text": null,
+      "location": "Coruscant"
     },
     {
       "id": "pyke-palace",
@@ -7284,7 +7315,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/pyke-palace.webp",
-      "text": null
+      "text": null,
+      "location": "Oba Diah"
     },
     {
       "id": "city-in-the-clouds",
@@ -7303,7 +7335,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/city-in-the-clouds.webp",
-      "text": null
+      "text": null,
+      "location": "Cloud City"
     },
     {
       "id": "shield-generator-complex",
@@ -7322,7 +7355,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/shield-generator-complex.webp",
-      "text": null
+      "text": null,
+      "location": "Endor"
     },
     {
       "id": "colossus",
@@ -7344,7 +7378,8 @@
       "text": {
         "en": "Draw 1 less card in your starting hand.",
         "es": "Roba 1 carta menos en tu mano inicial."
-      }
+      },
+      "location": "Castilon"
     },
     {
       "id": "resistance-headquarters",
@@ -7363,7 +7398,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/resistance-headquarters.webp",
-      "text": null
+      "text": null,
+      "location": "D'Qar"
     },
     {
       "id": "theed-palace",
@@ -7382,7 +7418,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/theed-palace.webp",
-      "text": null
+      "text": null,
+      "location": "Naboo"
     },
     {
       "id": "data-vault",
@@ -7404,7 +7441,8 @@
       "text": {
         "en": "Your minimum deck size is increased by 10 cards.",
         "es": "El tamaño mínimo de tu mazo aumenta en 10 cartas."
-      }
+      },
+      "location": "Scarif"
     },
     {
       "id": "thermal-oscillator",
@@ -7426,7 +7464,8 @@
       "text": {
         "en": "Your minimum deck size is decreased by 5 cards.",
         "es": "El tamaño mínimo de tu mazo disminuye en 5 cartas."
-      }
+      },
+      "location": "Starkiller Base"
     },
     {
       "id": "massassi-temple",
@@ -7445,7 +7484,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/massassi-temple.webp",
-      "text": null
+      "text": null,
+      "location": "Yavin 4"
     },
     {
       "id": "nadiri-dockyards",
@@ -7464,7 +7504,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/nadiri-dockyards.webp",
-      "text": null
+      "text": null,
+      "location": "Nadiri"
     },
     {
       "id": "nabat-village",
@@ -7486,7 +7527,8 @@
       "text": {
         "en": "Draw 3 more cards in your starting hand. You can't take a mulligan. When the first action phase starts: Put 3 cards from your hand on the bottom of your deck in any order.",
         "es": "Roba 3 carta más en tu mano inicial. No puedes renovar esta mano. Cuando empiece la primera fase de acción: Coloca 3 cartas de tu mano en la parte inferior de tu mazo en cualquier orden."
-      }
+      },
+      "location": "Ryloth"
     },
     {
       "id": "mos-eisley",
@@ -7505,7 +7547,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/mos-eisley.webp",
-      "text": null
+      "text": null,
+      "location": "Tatooine"
     },
     {
       "id": "lake-country",
@@ -7522,7 +7565,8 @@
       "aspects": [],
       "hp": 34,
       "image": "/cards/bases/lake-country.webp",
-      "text": null
+      "text": null,
+      "location": "Naboo"
     },
     {
       "id": "vergence-temple",
@@ -7544,7 +7588,8 @@
       "text": {
         "en": "When the regroup phase starts: If you control a unit with 4 or more remaining HP, the Force is with you (create your Force token).",
         "es": "Cuando empiece la fase de reagrupamiento: Si controlas una unidad que tenga al menos 4 PG restantes, la Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Lothal"
     },
     {
       "id": "nightsister-lair",
@@ -7566,7 +7611,8 @@
       "text": {
         "en": "When a friendly Force unit attacks: The Force is with you (create your Force token).",
         "es": "Cuando una unidad Fuerza aliada ataque: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Dathomir"
     },
     {
       "id": "shadowed-undercity",
@@ -7588,7 +7634,8 @@
       "text": {
         "en": "When a friendly Force unit attacks: The Force is with you (create your Force token).",
         "es": "Cuando una unidad Fuerza aliada ataque: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Coruscant"
     },
     {
       "id": "mystic-monastery",
@@ -7610,7 +7657,8 @@
       "text": {
         "en": "Action: The Force is with you (create your Force token). Use this ability no more than 3 times each game.",
         "es": "Acción: La Fuerza te acompaña (crea tu ficha de La Fuerza). Esta capacidad puede utilizarse un máximo de 3 veces por partida."
-      }
+      },
+      "location": "Mortis"
     },
     {
       "id": "jedi-temple",
@@ -7632,7 +7680,8 @@
       "text": {
         "en": "When a friendly Force unit attacks: The Force is with you (create your Force token).",
         "es": "Cuando una unidad Fuerza aliada ataque: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Coruscant"
     },
     {
       "id": "starlight-temple",
@@ -7654,7 +7703,8 @@
       "text": {
         "en": "When a friendly Force unit attacks: The Force is with you (create your Force token).",
         "es": "Cuando una unidad Fuerza aliada ataque: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Starlight Beacon"
     },
     {
       "id": "temple-of-destruction",
@@ -7676,7 +7726,8 @@
       "text": {
         "en": "When a friendly unit deals 3 or more combat damage to an enemy base: The Force is with you (create your Force token).",
         "es": "Cuando una unidad aliada inflija al menos 3 de daño de combate a una base enemiga: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Malachor"
     },
     {
       "id": "fortress-vader",
@@ -7698,7 +7749,8 @@
       "text": {
         "en": "When a friendly Force unit attacks: The Force is with you (create your Force token).",
         "es": "Cuando una unidad Fuerza aliada ataque: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Mustafar"
     },
     {
       "id": "strangled-cliffs",
@@ -7720,7 +7772,8 @@
       "text": {
         "en": "When a friendly Force unit attacks: The Force is with you (create your Force token).",
         "es": "Cuando una unidad Fuerza aliada ataque: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Dathomir"
     },
     {
       "id": "tomb-of-eilram",
@@ -7742,7 +7795,8 @@
       "text": {
         "en": "Action [exhaust a friendly unit]: The Force is with you (create your Force token).",
         "es": "Acción [agota una unidad aliada]: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Zeffo"
     },
     {
       "id": "crystal-caves",
@@ -7764,7 +7818,8 @@
       "text": {
         "en": "When a friendly Force unit attacks: The Force is with you (create your Force token).",
         "es": "Cuando una unidad Fuerza aliada ataque: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Ilum"
     },
     {
       "id": "the-holy-city",
@@ -7786,7 +7841,8 @@
       "text": {
         "en": "When a friendly Force unit attacks: The Force is with you (create your Force token).",
         "es": "Cuando una unidad Fuerza aliada ataque: La Fuerza te acompaña (crea tu ficha de La Fuerza)."
-      }
+      },
+      "location": "Jedha"
     },
     {
       "id": "echo-caverns",
@@ -7805,7 +7861,8 @@
       ],
       "hp": 20,
       "image": "/cards/bases/echo-caverns.webp",
-      "text": null
+      "text": null,
+      "location": "Hoth"
     },
     {
       "id": "forward-command-post",
@@ -7824,7 +7881,8 @@
       ],
       "hp": 20,
       "image": "/cards/bases/forward-command-post.webp",
-      "text": null
+      "text": null,
+      "location": "Hoth"
     },
     {
       "id": "rix-road",
@@ -7843,7 +7901,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/rix-road.webp",
-      "text": null
+      "text": null,
+      "location": "Ferrix"
     },
     {
       "id": "uscru-entertainment-district",
@@ -7862,7 +7921,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/uscru-entertainment-district.webp",
-      "text": null
+      "text": null,
+      "location": "Coruscant"
     },
     {
       "id": "republic-city",
@@ -7881,7 +7941,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/republic-city.webp",
-      "text": null
+      "text": null,
+      "location": "Hosnian Prime"
     },
     {
       "id": "senate-rotunda",
@@ -7900,7 +7961,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/senate-rotunda.webp",
-      "text": null
+      "text": null,
+      "location": "Coruscant"
     },
     {
       "id": "imperial-prison-complex",
@@ -7919,7 +7981,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/imperial-prison-complex.webp",
-      "text": null
+      "text": null,
+      "location": "Narkina 5"
     },
     {
       "id": "naval-intelligence-hq",
@@ -7938,7 +8001,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/naval-intelligence-hq.webp",
-      "text": null
+      "text": null,
+      "location": "Coruscant"
     },
     {
       "id": "amnesty-housing",
@@ -7957,7 +8021,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/amnesty-housing.webp",
-      "text": null
+      "text": null,
+      "location": "Coruscant"
     },
     {
       "id": "mount-tantiss",
@@ -7976,7 +8041,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/mount-tantiss.webp",
-      "text": null
+      "text": null,
+      "location": "Wayland"
     },
     {
       "id": "alliance-outpost",
@@ -7998,7 +8064,8 @@
       "text": {
         "en": "Epic Action [defeat a friendly token]: Give an Experience or Shield token to a unit, or create a Credit token.",
         "es": "Acción épica [derrota una ficha aliada]: Dale una ficha de Experiencia o de Escudo a una unidad, o crea una ficha de Crédito."
-      }
+      },
+      "location": "Lowick"
     },
     {
       "id": "daimyos-palace",
@@ -8020,7 +8087,8 @@
       "text": {
         "en": "Epic Action: Play a card from your hand, ignoring 1 of its Vigilance, Command, Aggression, or Cunning aspect penalties.",
         "es": "Acción épica: Juega una carta desde tu mano, ignorando 1 de sus penalizaciones por aspecto Vigilancia, Mando, Agresividad, o Astucia."
-      }
+      },
+      "location": "Tatooine"
     },
     {
       "id": "coaxium-mine",
@@ -8042,7 +8110,8 @@
       "text": {
         "en": "Epic Action: Play a card from your hand, ignoring 1 of its Vigilance, Command, Aggression, or Cunning aspect penalties.",
         "es": "Acción épica: Juega una carta desde tu mano, ignorando 1 de sus penalizaciones por aspecto Vigilancia, Mando, Agresividad, o Astucia."
-      }
+      },
+      "location": "Kessel"
     },
     {
       "id": "aldhani-garrison",
@@ -8064,7 +8133,8 @@
       "text": {
         "en": "Epic Action: Play a card from your hand, ignoring 1 of its Vigilance, Command, Aggression, or Cunning aspect penalties.",
         "es": "Acción épica: Juega una carta desde tu mano, ignorando 1 de sus penalizaciones por aspecto Vigilancia, Mando, Agresividad, o Astucia."
-      }
+      },
+      "location": "Aldhani"
     },
     {
       "id": "great-pit-of-carkoon",
@@ -8086,7 +8156,8 @@
       "text": {
         "en": "Epic Action [discard a unit from your hand]: Search your deck for a card named The Sarlacc of Carkoon, reveal it, and draw it.",
         "es": "Acción épica [descarta una unidad de tu mano]: Busca en tu mazo una carta que se llame El sarlacc de Carkoon, muéstrala y róbala."
-      }
+      },
+      "location": "Tatooine"
     },
     {
       "id": "imperial-command-complex",
@@ -8108,7 +8179,8 @@
       "text": {
         "en": "Epic Action: Play a card from your hand, ignoring 1 of its Vigilance, Command, Aggression, or Cunning aspect penalties.",
         "es": "Acción épica: Juega una carta desde tu mano, ignorando 1 de sus penalizaciones por aspecto Vigilancia, Mando, Agresividad, o Astucia."
-      }
+      },
+      "location": "Lothal"
     },
     {
       "id": "contested-caverns",
@@ -8130,7 +8202,8 @@
       "text": {
         "en": "Epic Action: Play a card from your hand, ignoring 1 of its Vigilance, Command, Aggression, or Cunning aspect penalties.",
         "es": "Acción épica: Juega una carta desde tu mano, ignorando 1 de sus penalizaciones por aspecto Vigilancia, Mando, Agresividad, o Astucia."
-      }
+      },
+      "location": "Quarzite"
     },
     {
       "id": "shipbreaking-yard",
@@ -8152,7 +8225,8 @@
       "text": {
         "en": "Epic Action: Discard 3 cards from your deck. You may return a card discarded this way to the top of your deck.",
         "es": "Acción épica: Descarta 3 cartas de tu mazo. Puedes devolver una carta descartada de este modo a la parte superior de tu mazo."
-      }
+      },
+      "location": "Bracca"
     },
     {
       "id": "stygeon-spire",
@@ -8174,7 +8248,8 @@
       "text": {
         "en": "Epic Action: Play a card from your hand, ignoring 1 of its Vigilance, Command, Aggression, or Cunning aspect penalties.",
         "es": "Acción épica: Juega una carta desde tu mano, ignorando 1 de sus penalizaciones por aspecto Vigilancia, Mando, Agresividad, o Astucia."
-      }
+      },
+      "location": "Stygeon Prime"
     },
     {
       "id": "canto-bight",
@@ -8196,7 +8271,8 @@
       "text": {
         "en": "Epic Action: Play a card from your hand, ignoring 1 of its Vigilance, Command, Aggression, or Cunning aspect penalties.",
         "es": "Acción épica: Juega una carta desde tu mano, ignorando 1 de sus penalizaciones por aspecto Vigilancia, Mando, Agresividad, o Astucia."
-      }
+      },
+      "location": "Cantonica"
     },
     {
       "id": "citadel-research-center",
@@ -8218,7 +8294,8 @@
       "text": {
         "en": "Epic Action [1 resource]: Return a friendly resource to its owner's hand. If you do, resource the top card of your deck.",
         "es": "Acción épica [1 recurso]: Devuelve un recurso aliado a la mano de su propietario. Si lo haces, convierte en recurso la primera carta de tu mazo."
-      }
+      },
+      "location": "Scarif"
     },
     {
       "id": "partisan-hideout",
@@ -8240,7 +8317,8 @@
       "text": {
         "en": "Epic Action: Play a card from your hand, ignoring 1 of its Vigilance, Command, Aggression, or Cunning aspect penalties.",
         "es": "Acción épica: Juega una carta desde tu mano, ignorando 1 de sus penalizaciones por aspecto Vigilancia, Mando, Agresividad, o Astucia."
-      }
+      },
+      "location": "Segra Milo"
     },
     {
       "id": "first-battle-memorial",
@@ -8262,7 +8340,8 @@
       "text": {
         "en": "Epic Action: For each friendly leader unit, give an Experience token to a unit.",
         "es": "Acción épica: Por cada unidad líder aliada, dale una ficha de Experiencia a una unidad."
-      }
+      },
+      "location": "Coruscant"
     },
     {
       "id": "dookus-palace",
@@ -8284,7 +8363,8 @@
       "text": {
         "en": "Epic Action: Play a unit from your hand. It costs 1 resource less for each friendly leader unit.",
         "es": "Acción épica: Juega una unidad desde tu mano. Cuesta 1 recurso menos por cada unidad líder aliada."
-      }
+      },
+      "location": "Serenno"
     },
     {
       "id": "executioners-arena",
@@ -8306,7 +8386,8 @@
       "text": {
         "en": "Epic Action: For each friendly leader unit, you may deal 2 damage to a unit.",
         "es": "Acción épica: Por cada unida líder aliada, puedes infligir 2 de daño a una unidad."
-      }
+      },
+      "location": "Geonosis"
     },
     {
       "id": "sundari-palace",
@@ -8328,7 +8409,8 @@
       "text": {
         "en": "Epic Action: For each friendly leader unit, you may resource a card from your hand and ready it. If you do, defeat that many friendly resources at the start of the regroup phase.",
         "es": "Acción épica: Por cada unidad líder aliada, puedes poner en juego como recurso una carta de tu mano y prepararla. Si lo haces, derrota ese mismo número de recursos aliados al comienzo de la fase de reagrupamiento."
-      }
+      },
+      "location": "Mandalore"
     },
     {
       "id": "fortress-of-the-great-mothers",
@@ -8347,7 +8429,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/fortress-of-the-great-mothers.webp",
-      "text": null
+      "text": null,
+      "location": "Peridea"
     },
     {
       "id": "nevarro-city-restored",
@@ -8366,7 +8449,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/nevarro-city-restored.webp",
-      "text": null
+      "text": null,
+      "location": "Nevarro"
     },
     {
       "id": "emperors-throne-room",
@@ -8385,7 +8469,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/emperors-throne-room.webp",
-      "text": null
+      "text": null,
+      "location": "Death Star"
     },
     {
       "id": "kryze-castle",
@@ -8404,7 +8489,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/kryze-castle.webp",
-      "text": null
+      "text": null,
+      "location": "Kalevala"
     },
     {
       "id": "ancient-henge",
@@ -8423,7 +8509,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/ancient-henge.webp",
-      "text": null
+      "text": null,
+      "location": "Seatos"
     },
     {
       "id": "dragonsnake-bog",
@@ -8442,7 +8529,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/dragonsnake-bog.webp",
-      "text": null
+      "text": null,
+      "location": "Dagobah"
     },
     {
       "id": "emperors-observatory",
@@ -8461,7 +8549,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/emperors-observatory.webp",
-      "text": null
+      "text": null,
+      "location": "Pillio"
     },
     {
       "id": "freetown",
@@ -8480,7 +8569,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/freetown.webp",
-      "text": null
+      "text": null,
+      "location": "Tatooine"
     },
     {
       "id": "dune-sea",
@@ -8499,7 +8589,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/dune-sea.webp",
-      "text": null
+      "text": null,
+      "location": "Tatooine"
     },
     {
       "id": "great-grass-plains",
@@ -8518,7 +8609,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/great-grass-plains.webp",
-      "text": null
+      "text": null,
+      "location": "Naboo"
     },
     {
       "id": "kachirho",
@@ -8537,7 +8629,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/kachirho.webp",
-      "text": null
+      "text": null,
+      "location": "Kashyyyk"
     },
     {
       "id": "shield-generator-complex-hmw",
@@ -8556,7 +8649,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/shield-generator-complex-hmw.webp",
-      "text": null
+      "text": null,
+      "location": "Endor"
     },
     {
       "id": "bright-tree-village",
@@ -8575,7 +8669,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/bright-tree-village.webp",
-      "text": null
+      "text": null,
+      "location": "Endor"
     },
     {
       "id": "origin-tree",
@@ -8594,7 +8689,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/origin-tree.webp",
-      "text": null
+      "text": null,
+      "location": "Kashyyyk"
     },
     {
       "id": "theed-palace-hmw",
@@ -8613,7 +8709,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/theed-palace-hmw.webp",
-      "text": null
+      "text": null,
+      "location": "Naboo"
     },
     {
       "id": "tusken-camp",
@@ -8632,7 +8729,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/tusken-camp.webp",
-      "text": null
+      "text": null,
+      "location": "Tatooine"
     },
     {
       "id": "bioweapons-lab",
@@ -8651,7 +8749,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/bioweapons-lab.webp",
-      "text": null
+      "text": null,
+      "location": "Naboo"
     },
     {
       "id": "jundland-wastes",
@@ -8670,7 +8769,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/jundland-wastes.webp",
-      "text": null
+      "text": null,
+      "location": "Tatooine"
     },
     {
       "id": "dendroid-wilds",
@@ -8689,7 +8789,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/dendroid-wilds.webp",
-      "text": null
+      "text": null,
+      "location": "Endor"
     },
     {
       "id": "shadowlands",
@@ -8708,7 +8809,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/shadowlands.webp",
-      "text": null
+      "text": null,
+      "location": "Kashyyyk"
     },
     {
       "id": "kyyyalstaad-swamp",
@@ -8727,7 +8829,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/kyyyalstaad-swamp.webp",
-      "text": null
+      "text": null,
+      "location": "Kashyyyk"
     },
     {
       "id": "mos-eisley-hmw",
@@ -8746,7 +8849,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/mos-eisley-hmw.webp",
-      "text": null
+      "text": null,
+      "location": "Tatooine"
     },
     {
       "id": "otoh-gunga",
@@ -8765,7 +8869,8 @@
       ],
       "hp": 30,
       "image": "/cards/bases/otoh-gunga.webp",
-      "text": null
+      "text": null,
+      "location": "Naboo"
     },
     {
       "id": "research-station-9",
@@ -8784,8 +8889,9 @@
       ],
       "hp": 30,
       "image": "/cards/bases/research-station-9.webp",
-      "text": null
+      "text": null,
+      "location": "Endor"
     }
   ],
-  "updatedAt": "2026-12-01T14:30:13.763Z"
+  "updatedAt": "2026-12-02T08:54:55.623Z"
 }

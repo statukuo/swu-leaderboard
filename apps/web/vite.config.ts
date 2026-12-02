@@ -8,6 +8,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': 'http://localhost:3000',
+      // Card images are served by the API from apps/api/data/cards.
+      '/cards': 'http://localhost:3000',
     },
   },
   test: {

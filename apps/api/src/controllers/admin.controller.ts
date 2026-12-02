@@ -70,6 +70,9 @@ export function adminController(ctx: AppContext) {
     if (result.imagesFailed.length > 0) {
       console.warn(`Card sync: ${result.imagesFailed.length} image(s) failed:`, result.imagesFailed);
     }
+    if (result.locationsFailed) {
+      console.warn(`Card sync: base locations not updated: ${result.locationsFailed}`);
+    }
     res.json(result);
   };
 
